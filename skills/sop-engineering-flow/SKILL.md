@@ -1,18 +1,19 @@
 ---
-name: engineering-flow
-description: "工程四阶段工作流总览（需求→实践→测试→复核）：阶段地图、术语、目录与产物契约。用户输入 /engineering-flow，或首次使用本工作流、不确定下一步用哪个 skill 时加载。"
-whenToUse: "用户调用 /engineering-flow，或新接手项目、想确认这套流程如何衔接时。"
+name: sop-engineering-flow
+description: "工程四阶段 SOP 总览（需求→实践→测试→复核）：阶段地图、术语、目录与产物契约。用户输入 /sop-engineering-flow，或首次使用这套 SOP、不确定下一步用哪个 skill 时加载。"
+whenToUse: "用户调用 /sop-engineering-flow，或新接手项目、想确认这套流程如何衔接时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
 ---
 
-# 工程四阶段工作流（engineering-flow）
+# 工程四阶段 SOP（sop-engineering-flow）
 
+这是这套工程的**标准作业程序（SOP / Standard Operating Procedure）**：规定阶段、角色分工、入口 / 退出判据、产物与记录。
 项目从想法走到可信交付的四段式流程：**需求 → 实践 → 测试 → 复核**。
 中间产出先放进项目目录下的 `sandbox/<会话>/`；复核确认后，才由 `/review-to-docs` 合并进 `docs/`。
 测试阶段可选：`practice-handoff` 按默认规则决定是否进入（有可运行产物 / 硬件 → 测；纯文档 / 设计 → 可跳过并写原因）。
 
-本页是总览与共享契约；具体动作由 `request-*` / `practice-*` / `test-*` / `review-*` 这些 skill 执行。
+本页是 SOP 总览与共享契约；具体动作由 `request-*` / `practice-*` / `test-*` / `review-*` 这些 skill 执行。
 
 ## 1. 流程地图
 
@@ -28,7 +29,7 @@ metadata:
 | 实践 | `/practice-verify` | 实践 Agent 自测：按验收标准逐条验证并留证 | `evidence/`、`PROGRESS.md` |
 | 实践 | `/practice-handoff` | 决定是否测试；交接给测试 Agent 或复核 Agent | `HANDOFF.md` + 可复制提示词 |
 | 测试 | `/test-start` | 测试接手 + 测试计划：从 R-xx 与改动导出用例 | `TEST-PLAN.md`、`TEST-LOG.md` 骨架 |
-| 测试 | `/test-closed-loop` | 在板闭环：烧录 → 激励 → SWD/JTAG/RTT/UART 回读 → 对判据 → 留证（兼顾 R-xx 验收） | `TEST-LOG.md`、`evidence/` |
+| 测试 | `/test-on-target` | 在板闭环：烧录 → 激励 → SWD/JTAG/RTT/UART 回读 → 对判据 → 留证（兼顾 R-xx 验收） | `TEST-LOG.md`、`evidence/` |
 | 测试 | `/test-regression` | 回归测试：原功能是否被改坏 | `TEST-LOG.md` |
 | 测试 | `/test-robustness` | 鲁棒性 / 稳定性：异常输入、边界、故障注入、长稳 | `TEST-LOG.md` |
 | 测试 | `/test-log` | 测试日志 + 缺陷单 `BUG-xx`（专家语言 + 术语） | 追加 `TEST-LOG.md` |
@@ -42,7 +43,7 @@ metadata:
 
 `/request-dig` → `/request-explain` → `/request-to-spec` → `/request-handoff`
 →（新对话）`/practice-start` → 实践（`/practice-log`、`/practice-change-request`、`/practice-verify`）→ `/practice-handoff`
-→（需要测试时，新对话）`/test-start` → 测试（`/test-closed-loop`、`/test-regression`、`/test-robustness`、`/test-log`）→ `/test-report` → `/test-handoff`
+→（需要测试时，新对话）`/test-start` → 测试（`/test-on-target`、`/test-regression`、`/test-robustness`、`/test-log`）→ `/test-report` → `/test-handoff`
 →（新对话）`/review-submit` → `/review-to-docs`。
 
 - **测试阶段可选**：`practice-handoff` 按默认规则（有可运行产物 / 硬件 → 测；纯文档 / 设计 → 可跳过并写原因）判断，并把决定写进 `HANDOFF.md`。
@@ -78,7 +79,7 @@ metadata:
 | `PROGRESS.md` | 进度与需求覆盖，唯一进度来源 | 需求阶段初始化；实践 / 测试阶段随做随更新 |
 | `PROBLEMS.md` | 实践日志：进度、隐藏风险、问题/根因、方案、验证、术语；`P-01` 起追加 | practice-log |
 | `TEST-PLAN.md` | 测试计划与用例（`TC-xx`）：范围、判据、环境、入口 / 退出条件 | test-start |
-| `TEST-LOG.md` | 测试运行记录 + 缺陷单（`BUG-xx`），专家语言 + 术语 | test-start 建骨架；test-closed-loop / regression / robustness 记运行；test-log 记缺陷 |
+| `TEST-LOG.md` | 测试运行记录 + 缺陷单（`BUG-xx`），专家语言 + 术语 | test-start 建骨架；test-on-target / regression / robustness 记运行；test-log 记缺陷 |
 | `TEST-REPORT.md` | 测试报告：覆盖矩阵 + 测试结论（`通过` / `有条件通过` / `不通过` / `不适用`） | test-report |
 | `HANDOFF.md` | 当前交接单（需求→实践、实践→测试 / 复核、测试→复核 / 实践修复） | request-handoff、practice-handoff、test-handoff |
 | `REVIEW.md` | 复核报告 | review-submit |
@@ -114,7 +115,7 @@ metadata:
 - 所有小修都提变更申请 → 只有需要用户拍板的才走 `/practice-change-request`；普通细化直接改 + §8 记录。
 - 拿“文档里写了”当验证 → 看证据，实际跑检查（`/practice-verify` 自测，`test-*` 独立测试）。
 - 把“冒烟测试”当鲁棒性 → 冒烟只是浅层健康检查；原功能回归用 `/test-regression`，异常 / 长稳用 `/test-robustness`。
-- 只烧录成功就算闭环 → 必须有“激励 → 回读观测 → 对判据 → 结论”的闭环证据（`/test-closed-loop`）。
+- 只烧录成功就算闭环 → 必须有“激励 → 回读观测 → 对判据 → 结论”的闭环证据（`/test-on-target`）。
 - 测试 Agent 顺手改代码 → 只测不改；缺陷单交回实践 Agent 修再复测。
 - 测试不通过直接进复核 → `/test-handoff` 应回实践修复，再复测。
 - 把 sandbox 整个复制进 docs → 按 `/review-to-docs` 合并、去重、更新索引。

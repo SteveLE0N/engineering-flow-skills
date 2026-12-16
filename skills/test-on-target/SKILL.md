@@ -1,21 +1,21 @@
 ---
-name: test-closed-loop
-description: "测试阶段②｜在板闭环测试：烧录并锁定固件版本 → 施加激励 → 经 SWD/JTAG/RTT/UART 回读 → 对照 R-xx 验收判据 → 留证/复测。用户输入 /test-closed-loop 或需在目标板上闭环验证时使用。"
-whenToUse: "用户调用 /test-closed-loop；需要在目标硬件上按验收标准验证（在板闭环测试）时。"
+name: test-on-target
+description: "测试阶段②｜在板闭环测试：烧录并锁定固件版本 → 施加激励 → 经 SWD/JTAG/RTT/UART 回读 → 对照 R-xx 验收判据 → 留证/复测。用户输入 /test-on-target 或需在目标板上闭环验证时使用。"
+whenToUse: "用户调用 /test-on-target；需要在目标硬件上按验收标准验证（在板闭环测试）时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: test
   step: 2
 ---
 
-# test-closed-loop — 在板闭环测试
+# test-on-target — 在板闭环测试（on-target verification）
 
 **闭环** = 激励 → 板端运行 → 通过调试 / 日志接口回读观测 → 与判据比对 → 结论 / 复测。只“烧录成功”或“灯亮了”不算闭环：必须有可核对的观测证据和判定。
 标准叫法：**在板验证 / 目标板验证（on-target verification）**。
 
 前置：`TEST-PLAN.md` 已存在（没有就先 `/test-start`）。你是测试 Agent，**只测不改**。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 做
 

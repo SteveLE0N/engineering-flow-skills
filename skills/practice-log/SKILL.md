@@ -3,7 +3,7 @@ name: practice-log
 description: "实践阶段②｜实践日志：用专家语言记录开发进度、隐藏风险、表层问题、根本问题、解决方案、验证思路，并列出专业术语。用户输入 /practice-log 或说“记一下这个问题”时使用。"
 whenToUse: "用户调用 /practice-log；实践遇到问题/踩坑、发现隐藏风险、要记录进展与验证思路时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: practice
   step: 2
 ---
@@ -14,7 +14,7 @@ metadata:
 
 **写作标准：专家语言。** 精确、可证伪，区分**事实 / 推断 / 证据**；能量化就量化（阈值、误差、概率、影响面）；使用专业术语，并首次出现时给出中英对照与通俗解释。不写“修好了”“应该没问题”这类没有依据的话。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 何时用
 

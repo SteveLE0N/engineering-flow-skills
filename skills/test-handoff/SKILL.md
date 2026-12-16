@@ -3,7 +3,7 @@ name: test-handoff
 description: "测试阶段⑦｜测试交接：写 HANDOFF.md 并按 TEST-REPORT 结论分流——通过/有条件通过 → 复核 Agent；不通过 → 实践 Agent 修复提示词。用户输入 /test-handoff 时使用。"
 whenToUse: "用户调用 /test-handoff；/test-report 给出结论后，准备交接复核或退回实践修复时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: test
   step: 7
 ---
@@ -12,7 +12,7 @@ metadata:
 
 前置：`TEST-REPORT.md` 已有明确结论（没有先 `/test-report`）。你是测试 Agent，**只测不改**。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 做
 

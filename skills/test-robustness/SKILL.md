@@ -3,7 +3,7 @@ name: test-robustness
 description: "测试阶段④｜鲁棒性与稳定性：用无效输入、边界值、异常时序、断连/掉电/故障注入与长稳循环，验证系统在恶劣条件下稳定且可恢复。用户输入 /test-robustness 时使用。"
 whenToUse: "用户调用 /test-robustness；需要在异常输入、边界或长时间运行下验证稳定性 / 鲁棒性时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: test
   step: 4
 ---
@@ -14,7 +14,7 @@ metadata:
 
 前置：`TEST-PLAN.md` 已存在；没有就先 `/test-start`。你是测试 Agent，**只测不改**。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 两类
 

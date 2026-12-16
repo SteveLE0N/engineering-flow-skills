@@ -3,7 +3,7 @@ name: test-regression
 description: "测试阶段③｜回归测试：对照改动前基线 / 已知良好版本，验证原功能没有被改坏（全量 Must + 改动影响面）。用户输入 /test-regression 或代码/固件修改后需要确认旧功能未退化时使用。"
 whenToUse: "用户调用 /test-regression；完成修改（尤其修 BUG 后）需要确认原功能没有退化时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: test
   step: 3
 ---
@@ -14,7 +14,7 @@ metadata:
 
 前置：`TEST-PLAN.md` 已存在；没有就先 `/test-start`。你是测试 Agent，**只测不改**。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 做
 

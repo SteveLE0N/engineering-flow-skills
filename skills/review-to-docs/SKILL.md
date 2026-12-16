@@ -3,7 +3,7 @@ name: review-to-docs
 description: "复核阶段②｜沉淀到 docs：把确认后的功能变化与可复用经验合并进工程 docs/ 并更新索引。仅在用户同意 REVIEW.md 结论并输入 /review-to-docs 时使用。"
 whenToUse: "用户调用 /review-to-docs；/review-submit 已给出结论且用户同意，准备把 sandbox 成果与经验沉淀为长期文档时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: review
   step: 2
 ---
@@ -12,7 +12,7 @@ metadata:
 
 前置：用户已在 `REVIEW.md` 的「用户确认」中同意复核结论。必须是：**通过**；或**有条件通过**，且阻断项已关闭（否则重跑 `/review-submit` 确认关闭），或用户明确把未关闭的阻断项接受为待办（仅限有条件通过）。**驳回**不能进入。未关闭项只能作为待办 / 已知缺口写进 docs，不得写成已完成或已验证。目标：把本次会话的**成果与可复用经验合并进工程 `docs/`**，形成可信、长期维护的文档——不是把 sandbox 原样复制过去。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 先读，再改
 

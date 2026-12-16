@@ -3,7 +3,7 @@ name: practice-change-request
 description: "实践阶段｜变更/澄清请求：实践 Agent 发现需求要细化、有歧义，或需改范围/验收标准时，先给出带选项的变更申请，等用户批准后再更新 REQUEST.md。用户输入 /practice-change-request 或实践遇到需求缺口时使用。"
 whenToUse: "实践 Agent 发现需求文档需要细化、澄清或修改（范围/优先级/验收标准/方案取舍）时主动加载；用户也可输入 /practice-change-request。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: practice
 ---
 
@@ -18,7 +18,7 @@ metadata:
 | **直接改**（不用批准，但要留痕） | 错别字、把已确认的细节写清楚、补充不影响范围 / 验收 / 已做工作的说明 | 直接改 `REQUEST.md`，§8 追加一行，并在回复里告知用户 |
 | **先批准**（走本 skill） | 新增 / 删除需求、改范围或验收标准、优先级取舍、多个可行方案要选、与约束冲突、会影响已做工作 / 验证 | 停下来，提 `/practice-change-request` 申请，等用户批准后再改 |
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 何时用
 

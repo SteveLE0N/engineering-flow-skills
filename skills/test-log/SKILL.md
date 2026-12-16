@@ -3,7 +3,7 @@ name: test-log
 description: "测试阶段⑤｜测试日志与缺陷单：把运行结果与缺陷（BUG-xx）写入 TEST-LOG.md，用专家语言给出复现步骤、期望 vs 实际、严重度、证据与术语。用户输入 /test-log 或测试发现问题时使用。"
 whenToUse: "用户调用 /test-log；测试失败、发现缺陷、或要记录一轮测试运行结果时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: test
   step: 5
 ---
@@ -12,7 +12,7 @@ metadata:
 
 把测试运行结果和缺陷写进 `sandbox/<conv>/TEST-LOG.md`。测试 Agent **只测不改**：这里只记录，不修代码 / 固件。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 何时用
 

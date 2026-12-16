@@ -3,7 +3,7 @@ name: review-submit
 description: "复核阶段①｜需求完备性与交付复核：逐条核对需求→实现→验证，写出 REVIEW.md 并给出通过/有条件通过/驳回。用户输入 /review-submit 时使用。"
 whenToUse: "用户调用 /review-submit；用户认为需求已基本闭环、实践 / 测试已交接，需要独立复核需求是否完备、交付是否闭环时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: review
   step: 1
 ---
@@ -15,7 +15,7 @@ metadata:
 
 **独立性**：复核最好由没参与实现的新对话 / 新 Agent 做。如果本会话做过实现，先说明这一点，并建议用户换新对话再复核；不要把“自己实现过”当成通过理由。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 > 工程已有自己的评审制度（如 `docs/reviews/` 的 `00-review-protocol.md` 角色评审）时：本复核**不替代**项目评审；冲突时以项目制度为准。引用一律用相对工程目录的路径 + 行号（如 `sandbox/<conv>/REQUEST.md:12`、`docs/PROJECT.md:53`），保证可核对；项目评审文档自有的引用约定照项目来。
 
 ## 输入（按顺序读）

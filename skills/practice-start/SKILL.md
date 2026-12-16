@@ -3,7 +3,7 @@ name: practice-start
 description: "实践阶段①｜接手实践：读交接与需求文档，核对现状，复述理解与计划，更新 PROGRESS.md 后开工。用户输入 /practice-start 或交接要求接手时使用。"
 whenToUse: "用户调用 /practice-start；收到「需求 → 实践」交接提示词或 HANDOFF.md 后第一个加载的 skill。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: practice
   step: 1
 ---
@@ -12,7 +12,7 @@ metadata:
 
 前置：收到「需求 → 实践」交接（`HANDOFF.md` 或可复制提示词）。本 skill 是实践阶段第一步。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 做
 

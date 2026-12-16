@@ -3,7 +3,7 @@ name: test-report
 description: "测试阶段⑥｜测试报告与判定：汇总需求覆盖矩阵、通过/失败/阻塞/未测与遗留风险，给出通过/有条件通过/不通过/不适用 → TEST-REPORT.md。用户输入 /test-report 时使用。"
 whenToUse: "用户调用 /test-report；测试执行完毕、准备交接复核（或退回实践修复）前。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: test
   step: 6
 ---
@@ -14,7 +14,7 @@ metadata:
 
 前置：`TEST-PLAN.md`、`TEST-LOG.md` 已存在。缺就先 `/test-start` / `/test-log` 补齐。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 做
 

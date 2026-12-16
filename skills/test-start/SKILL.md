@@ -3,7 +3,7 @@ name: test-start
 description: "测试阶段①｜测试接手与测试计划：读交接/需求/风险，核对构建与测试环境，写出 TEST-PLAN.md（用例、判据、证据计划）并开始独立测试。用户输入 /test-start 或实践交接要求测试时使用。"
 whenToUse: "用户调用 /test-start；收到「实践 → 测试」交接提示词后第一个加载的 skill；修复后的复测也先从这里接手。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: test
   step: 1
 ---
@@ -12,11 +12,11 @@ metadata:
 
 前置：收到「实践 → 测试」交接（`HANDOFF.md` 或可复制提示词）。你是**测试 Agent**，独立验证；**只测不改**：不改实现代码 / 固件 / 需求文档 / `docs/`，只写测试文档与证据。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 做
 
-1. **找到工程目录与会话目录**：用交接 / 用户给的路径；没有时按 `engineering-flow` 的规则，不确定就问。
+1. **找到工程目录与会话目录**：用交接 / 用户给的路径；没有时按 `sop-engineering-flow` 的规则，不确定就问。
 2. **按顺序读**：
    - `sandbox/<conv>/HANDOFF.md`
    - `sandbox/<conv>/REQUEST.md`（当前版本；验收标准是测试判据的根）
@@ -35,7 +35,7 @@ metadata:
 5. **写 `TEST-PLAN.md`**（模板见下）：用例编号 `TC-01` 起；每个生效 `R-xx`（至少所有 Must）必须映射到至少一个 TC；从 `REQUEST.md` 验收标准 + 改动影响面 + 风险导出用例。
 6. **初始化 `TEST-LOG.md`**（若没有）：写标题与“运行记录 / 缺陷单”两个骨架（模板见 `/test-log`）。
 7. **更新 `PROGRESS.md`**：当前阶段=测试、当前状态=进行中、最后更新时间；关键变更记录追加“测试开始（轮次 Tn）”；保留历史。
-8. **回复用户**：本轮测试范围、TC 数、发现的阻塞 / 缺失环境、下一步（先 `/test-closed-loop`，再 regression / robustness；遇到问题 `/test-log`）。
+8. **回复用户**：本轮测试范围、TC 数、发现的阻塞 / 缺失环境、下一步（先 `/test-on-target`，再 regression / robustness；遇到问题 `/test-log`）。
 
 ## TEST-PLAN.md 模板
 

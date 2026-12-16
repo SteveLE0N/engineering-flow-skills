@@ -1,6 +1,6 @@
 # engineering-flow-skills
 
-一套给 **DeepSeek Harness（DSH）** 使用的工程工作流 skill：**需求 → 实践 → 测试 → 复核**。
+一套给 **DeepSeek Harness（DSH）** 使用的工程四阶段 SOP（标准作业程序）skill：**需求 → 实践 → 测试 → 复核**。
 
 把“跟 Agent 聊需求 → 换新对话实践 → 换新对话测试 → 换新对话复核 → 沉淀进 docs”的过程，固化为 20 个可复用的 skill，并可跨设备安装使用。
 
@@ -36,7 +36,7 @@ powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
 
 | 阶段 | 命令 | 做什么 |
 |---|---|---|
-| 总览 | `/engineering-flow` | 阶段地图、术语、目录与产物契约（约定/索引，不是流程步骤） |
+| SOP 总览 | `/sop-engineering-flow` | 四阶段 SOP 总览：阶段地图、术语、目录与产物契约（约定/索引，不是流程步骤） |
 | 需求 | `/request-dig` | 分轮问答，把需求问到收敛 |
 | 需求 | `/request-explain` | 用自己的话复述理解，让用户校验 |
 | 需求 | `/request-to-spec` | 写 `REQUEST.md` + `PROGRESS.md` 到 `sandbox/<会话>/` |
@@ -47,7 +47,7 @@ powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
 | 实践 | `/practice-verify` | 实践 Agent 自测：按验收标准验证、留证据、区分证据档位 |
 | 实践 | `/practice-handoff` | 决定是否测试；写 `HANDOFF.md` + 给测试 Agent 或复核 Agent 的提示词 |
 | 测试 | `/test-start` | 测试接手 + 测试计划：从 `R-xx` 与改动导出测试用例 → `TEST-PLAN.md` |
-| 测试 | `/test-closed-loop` | 在板闭环：烧录 → 激励 → SWD/JTAG/RTT/UART 回读 → 对判据 → 留证（兼顾 `R-xx` 验收） |
+| 测试 | `/test-on-target` | 在板闭环：烧录 → 激励 → SWD/JTAG/RTT/UART 回读 → 对判据 → 留证（兼顾 `R-xx` 验收） |
 | 测试 | `/test-regression` | 回归测试：对照基线确认原功能没有被改坏 |
 | 测试 | `/test-robustness` | 鲁棒性 / 稳定性：异常输入、边界、故障注入、长稳 |
 | 测试 | `/test-log` | 测试日志 + 缺陷单 `BUG-xx`（专家语言 + 术语） → `TEST-LOG.md` |
@@ -67,7 +67,7 @@ powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
   /practice-start → 实践（/practice-log、/practice-change-request、/practice-verify）→ /practice-handoff
                                                          │ 需要测试 → 复制提示词到新对话
 测试阶段（新对话，测试 Agent，只测不改）                  ▼
-  /test-start → /test-closed-loop / /test-regression / /test-robustness → /test-report → /test-handoff
+  /test-start → /test-on-target / /test-regression / /test-robustness → /test-report → /test-handoff
                                                          │ 通过/有条件通过 → 复制提示词到新对话
 复核阶段（新对话，复核 Agent）                            ▼
   /review-brief（可选）→ /review-submit → 用户确认 → /review-to-docs
@@ -101,7 +101,7 @@ powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
 
 ## 使用提示
 
-- 第一次使用先输入 `/engineering-flow` 看整体约定；之后按阶段用对应命令即可。
+- 第一次使用先输入 `/sop-engineering-flow` 看整体约定；之后按阶段用对应命令即可。
 - 所有 skill 的名称必须是小写字母 + 数字 + 连字符（kebab-case）。
 - 每次阶段交接：上一阶段输出一段可复制的提示词，你复制到新对话，新 Agent 会自动加载下一阶段的 skill。
 - 没有单独的“更新进度”命令：`PROGRESS.md` 由 `practice-start` / `practice-log` / `practice-verify` / `practice-handoff`（以及测试阶段的 skill）随做随更新。

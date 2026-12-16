@@ -3,7 +3,7 @@ name: request-dig
 description: "需求阶段①｜需求挖掘：用分轮问答把模糊需求问到收敛。用户输入 /request-dig 或明确要求开始需求梳理时使用。"
 whenToUse: "用户调用 /request-dig 时；交接任务明确要求先做需求访谈时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: request
   step: 1
 ---
@@ -12,7 +12,7 @@ metadata:
 
 目标：通过**分轮问答**把用户脑子里的需求问出来并**收敛**——没有新的问题分支，关键决定都有明确答案或显式假设。最终让用户确认需求“完备”，再交给 `/request-to-spec` 落盘（实践阶段它是可继续维护的活文档）。
 
-> 共享约定（术语、目录、文件、编号）见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定（术语、目录、文件、编号）见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 开始前（先查事实，再问用户）
 

@@ -3,7 +3,7 @@ name: request-handoff
 description: "需求阶段④｜交接实践：写 HANDOFF.md 并输出可直接复制给实践 Agent 的提示词。用户输入 /request-handoff 时使用。"
 whenToUse: "用户调用 /request-handoff；需求文档已落盘、准备换一个新对话进入实践阶段时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: request
   step: 4
 ---
@@ -13,7 +13,7 @@ metadata:
 把需求阶段收口成一页交接单 + 一段可直接粘贴给下一个 Agent 的提示词。
 前置：`REQUEST.md` 与 `PROGRESS.md` 已存在且为当前版本；没有就先停下，让用户运行 `/request-to-spec`。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 做
 

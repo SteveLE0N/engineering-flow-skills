@@ -3,7 +3,7 @@ name: request-to-spec
 description: "需求阶段③｜落盘需求文档：在 sandbox/<会话>/ 创建 REQUEST.md 与 PROGRESS.md。用户输入 /request-to-spec 且需求已确认时使用。"
 whenToUse: "用户调用 /request-to-spec；/request-explain 复述已获用户确认、准备把需求落盘成文档时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: request
   step: 3
 ---
@@ -13,7 +13,7 @@ metadata:
 把已确认的需求写成项目里可长期阅读、并会持续演进的文件：`REQUEST.md`（需求文档，活文档）与 `PROGRESS.md`（初始进度）。
 前置：用户已确认 `/request-explain` 的复述。若尚未确认：先指出“理解还没确认”，仍可落盘，但 `REQUEST.md` 状态写 `待确认`，并提醒用户。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 路径
 

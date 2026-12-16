@@ -3,7 +3,7 @@ name: practice-handoff
 description: "实践阶段⑤｜实践收尾交接：更新进度、写 HANDOFF.md；按默认规则决定是否进入测试，输出给测试 Agent 或复核 Agent 的可复制提示词。用户输入 /practice-handoff 或实践完成时使用。"
 whenToUse: "用户调用 /practice-handoff；实践与自测完成，准备交接测试 / 复核时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: practice
   step: 5
 ---
@@ -12,7 +12,7 @@ metadata:
 
 前置：实现与自测（`/practice-verify`）完成；`PROGRESS.md` 与事实一致；未决问题在 `PROBLEMS.md` / `PROGRESS.md` 有记录。若还有收尾没做，先更新 `PROGRESS.md`、需要时补 `/practice-log`。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 做
 
@@ -73,7 +73,7 @@ metadata:
 
 ## 5. 下一步
 
-- 需要测试 → `/test-start` → `/test-closed-loop` / `/test-regression` / `/test-robustness` → `/test-report` → `/test-handoff`
+- 需要测试 → `/test-start` → `/test-on-target` / `/test-regression` / `/test-robustness` → `/test-report` → `/test-handoff`
 - 不适用 → `/review-submit` → 用户确认 → `/review-to-docs`
 ````
 
@@ -95,7 +95,7 @@ metadata:
 3. sandbox\<conv>\PROGRESS.md、PROBLEMS.md
 4. 工程目录 AGENTS.md / README.md、docs/，以及实际代码与产物
 
-流程：/test-start 出 TEST-PLAN → /test-closed-loop（在板闭环，含按 R-xx 验收）、/test-regression（原功能回归）、/test-robustness（鲁棒 / 稳定）；发现问题用 /test-log 记 BUG-xx；收尾 /test-report → /test-handoff。
+流程：/test-start 出 TEST-PLAN → /test-on-target（在板闭环，含按 R-xx 验收）、/test-regression（原功能回归）、/test-robustness（鲁棒 / 稳定）；发现问题用 /test-log 记 BUG-xx；收尾 /test-report → /test-handoff。
 发现缺陷只记录、不修；交回实践 Agent 修复，修完再复测。
 ````
 

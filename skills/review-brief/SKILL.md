@@ -3,7 +3,7 @@ name: review-brief
 description: "复核阶段⓪｜文档简报：只读 docs 生成项目简报，快速理解项目现状、关键约束与文档可信度。用户输入 /review-brief 或要求“通过 docs 了解项目”时使用。"
 whenToUse: "用户调用 /review-brief；复核前想先读懂项目 docs，或复核沉淀后验证 docs 是否够新人 / 新 Agent 读懂时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: review
   step: 0
 ---
@@ -12,7 +12,7 @@ metadata:
 
 用途：让一个没参与过项目的 Agent（或新人）只读 `docs/`（以及 `README.md`、`AGENTS.md`）就快速抓住：**做什么、现在到哪了、关键约束、去哪找细节、哪些说法可能过期**。只读，不改文件。
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 读的顺序
 

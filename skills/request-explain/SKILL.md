@@ -3,7 +3,7 @@ name: request-explain
 description: "需求阶段②｜复述理解：用自己的话复述你理解的需求，让用户判断你是否真的理解。用户输入 /request-explain 时使用。"
 whenToUse: "用户调用 /request-explain，或 /request-dig 收敛后需要校验理解时。"
 metadata:
-  workflow: engineering-flow
+  workflow: sop-engineering-flow
   phase: request
   step: 2
 ---
@@ -12,7 +12,7 @@ metadata:
 
 用户会用这一份复述判断你是否真的理解了他的需求。**不要照抄用户原话，不要写文档，不要继续挖新需求。**
 
-> 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+> 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 
 ## 做法
 
