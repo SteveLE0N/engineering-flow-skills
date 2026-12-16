@@ -37,9 +37,9 @@ powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
 | 阶段 | 命令 | 做什么 |
 |---|---|---|
 | SOP 总览 | `/sop-engineering-flow` | 五阶段 SOP 总览：阶段地图、术语、目录与产物契约（约定/索引，不是流程步骤） |
-| 需求 | `/request-dig` | 分轮问答，把需求问到收敛 |
+| 需求 | `/request-dig` | 分轮问答，把需求问到收敛（含可验证性 / 可测试性线索） |
 | 需求 | `/request-explain` | 用自己的话复述理解，让用户校验 |
-| 需求 | `/request-to-spec` | 写 `REQUEST.md` + `PROGRESS.md` 到 `sandbox/<会话>/` |
+| 需求 | `/request-to-spec` | 写 `REQUEST.md`（含 §9 验证与可测试性初步）+ `PROGRESS.md` 到 `sandbox/<会话>/` |
 | 需求 | `/request-handoff` | 决定是否测试；写 `HANDOFF.md` + 给测试准备 Agent 或实践 Agent 的提示词 |
 | 测试准备 | `/test-prepare` | 从 `REQUEST.md` 验收标准导出测试方法 / 用例 / 判据；准备工具台架；提可测试性需求 `TR-xx` → `TEST-PLAN.md`、`TEST-TOOLING.md` |
 | 实践 | `/practice-start` | 接手、核对、复述计划、开工 |
@@ -78,7 +78,8 @@ powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
 ```
 
 - **需求阶段**：先**收敛**（问完开放问题），确认**完备**，落盘成 `REQUEST.md`。
-- **测试准备（实践前）**：`test-prepare` 只依据 `REQUEST.md` 的验收标准导出 `TEST-PLAN.md`（测试方法 / 用例 / 判据）与 `TEST-TOOLING.md`（测试台架 / 工具 / 自检）。**测试判据先于实现**，不按实现反推，避免削足适履（implementation-coupled tests）。发现需求缺少可观测性 / 测试接口 → 提**可测试性需求 `TR-xx`**，经用户批准写入 `REQUEST.md`，实践必须实现。
+- **需求阶段包含可验证性 / 可测试性问答**：`request-dig` 会把「每条验收怎么验、需要哪些观测 / 控制接口、现有台架 / 工具」问出来，`request-to-spec` 写进 `REQUEST.md` §9；它是测试准备的原料，完整测试计划仍由独立测试 Agent 的 `/test-prepare` 完成。
+- **测试准备（实践前）**：`test-prepare` 只依据 `REQUEST.md` 的验收标准（与 §9 线索）导出 `TEST-PLAN.md`（测试方法 / 用例 / 判据）与 `TEST-TOOLING.md`（测试台架 / 工具 / 自检）。**测试判据先于实现**，不按实现反推，避免削足适履（implementation-coupled tests）。发现需求缺少可观测性 / 测试接口 → 提**可测试性需求 `TR-xx`**，经用户批准写入 `REQUEST.md`，实践必须实现。
 - **实践阶段**：把 `REQUEST.md` 当**活文档**直接维护；实质修改记入 §8 变更记录；需要用户拍板的需求细化/变更走 `/practice-change-request`。
 - **是否测试在 `request-handoff` 决定**：有可运行产物/硬件就测（先测试准备 → 实践 → 测试执行）；纯文档/设计可跳过并写原因（实践 → 复核）。
 - **测试执行（实践后）**：测试 Agent **只测不改**；发现 `BUG-xx` → `/test-handoff` 给实践 Agent 修复 → 修复后 `/practice-handoff` 再交测试 → 复测。

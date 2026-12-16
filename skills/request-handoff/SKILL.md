@@ -51,7 +51,7 @@ metadata:
 ## 1. 先读什么（按顺序）
 
 1. 本文件
-2. `sandbox/<conv>/REQUEST.md` — 唯一需求来源（重点：§3 非目标、§4 验收标准、§5 约束）
+2. `sandbox/<conv>/REQUEST.md` — 唯一需求来源（重点：§3 非目标、§4 验收标准、§5 约束、§9 验证与可测试性初步）
 3. `sandbox/<conv>/PROGRESS.md`
 4. 工程根 `AGENTS.md`、`README.md` 与 `docs/` 相关文档
 5. 与本次需求相关的现有代码 / 文件 / 产物（现状以实际为准）
@@ -94,7 +94,7 @@ metadata:
 
 第一步：调用 skill 工具加载 test-prepare，然后按顺序读：
 1. sandbox\<conv>\HANDOFF.md
-2. sandbox\<conv>\REQUEST.md（需求文档）
+2. sandbox\<conv>\REQUEST.md（需求文档；重点 §4 验收标准、§9 验证与可测试性初步）
 3. sandbox\<conv>\PROGRESS.md
 4. 工程目录 AGENTS.md / README.md、docs/（既有接口 / 硬件 / 测试资料）
 

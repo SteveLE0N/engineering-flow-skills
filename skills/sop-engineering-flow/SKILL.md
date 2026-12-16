@@ -20,9 +20,9 @@ metadata:
 
 | 阶段 | 命令 | 做什么 | 主要产出 |
 |---|---|---|---|
-| 需求 | `/request-dig` | 分轮问答挖掘需求，直到收敛 | 对话里的已定结论 |
+| 需求 | `/request-dig` | 分轮问答挖掘需求（含可验证性 / 可测试性线索），直到收敛 | 对话里的已定结论 |
 | 需求 | `/request-explain` | 用自己的话复述理解，让用户校验 | 对话里的复述 |
-| 需求 | `/request-to-spec` | 落盘需求文档与初始进度 | `REQUEST.md`、`PROGRESS.md` |
+| 需求 | `/request-to-spec` | 落盘需求文档（含 §9 验证与可测试性初步）与初始进度 | `REQUEST.md`、`PROGRESS.md` |
 | 需求 | `/request-handoff` | 决定是否测试；交接测试准备 Agent 或实践 Agent | `HANDOFF.md` + 可复制提示词 |
 | 测试准备 | `/test-prepare` | 从 `REQUEST.md` 验收标准导出测试方法、用例、判据；准备工具 / 台架；提可测试性需求 | `TEST-PLAN.md`、`TEST-TOOLING.md` |
 | 实践 | `/practice-start` | 接手、核对、复述计划、开工 | 更新 `PROGRESS.md` |
@@ -48,8 +48,9 @@ metadata:
 →（已准备测试时，新对话）`/test-start` → 测试执行（`/test-on-target`、`/test-regression`、`/test-robustness`、`/test-log`）→ `/test-report` → `/test-handoff`
 →（新对话）`/review-submit` → `/review-to-docs`。
 
+- **需求阶段包含“可验证性 / 可测试性”问答**：`request-dig` 会把「每条验收怎么验、需要哪些观测 / 控制接口、现有台架 / 工具」问出来，`request-to-spec` 写进 `REQUEST.md` §9；它只是**测试准备的原料**，完整测试计划 / 工具设计仍由独立测试 Agent 的 `/test-prepare` 完成（不并进需求对话，避免需求与测试同一视角）。
 - **是否测试在 `request-handoff` 决定**：有可运行产物 / 硬件 → 需要（先 `/test-prepare` → 实践 → 测试执行）；纯文档 / 设计 → 不适用（写原因，直接实践 → 复核）。
-- **测试准备先于实现**：`test-prepare` 只依据 `REQUEST.md` 的验收标准导出 `TEST-PLAN.md` 的方法 / 用例 / 判据（test oracle），并准备 `TEST-TOOLING.md` + 台架；**不得等代码写完再按实现反推判据**。若需求缺少可观测性 / 测试接口，提 `TR-xx` 可测试性需求，经用户批准写入 `REQUEST.md`，实践必须实现。
+- **测试准备先于实现**：`test-prepare` 只依据 `REQUEST.md` 的验收标准与 §9 线索导出 `TEST-PLAN.md` 的方法 / 用例 / 判据（test oracle），并准备 `TEST-TOOLING.md` + 台架；**不得等代码写完再按实现反推判据**。若需求缺少可观测性 / 测试接口，提 `TR-xx` 可测试性需求，经用户批准写入 `REQUEST.md`，实践必须实现。
 - **测试执行**：`practice-handoff` 看到 `TEST-PLAN.md` 已准备 → 交测试执行 Agent（`test-start`）；测试不通过 → `/test-handoff` 输出「实践 Agent 修复」提示词 → 修复（`practice-start`）→ `practice-handoff` 再交测试 → 复测（`test-start` 读已有 TEST-PLAN / REPORT，进入复测轮次）→ …
 - **测试通过 / 有条件通过**：`/test-handoff` 输出「复核 Agent」提示词。
 - 进度 `PROGRESS.md` 由实践 / 测试 Agent 随做随更新；没有单独的“更新进度”命令。
@@ -82,7 +83,7 @@ metadata:
 
 | 文件 | 角色 | 谁写 |
 |---|---|---|
-| `REQUEST.md` | 需求文档（活文档，唯一需求来源） | request-to-spec 创建；实践阶段由实践 Agent 直接维护并记 §8；test-prepare 经用户批准可追加 `TR-xx` 可测试性需求 |
+| `REQUEST.md` | 需求文档（活文档，唯一需求来源；含 §9 验证与可测试性初步） | request-to-spec 创建；实践阶段由实践 Agent 直接维护并记 §8；test-prepare 经用户批准可追加 `TR-xx` 可测试性需求 |
 | `PROGRESS.md` | 进度与需求覆盖，唯一进度来源 | 需求阶段初始化；实践 / 测试阶段随做随更新 |
 | `PROBLEMS.md` | 实践日志：进度、隐藏风险、问题/根因、方案、验证、术语；`P-01` 起追加 | practice-log |
 | `TEST-PLAN.md` | 测试计划与用例（`TC-xx`）、判据（oracle）、可测试性需求（`TR-xx`） | test-prepare 产出；test-start 补执行信息并记变更 |
