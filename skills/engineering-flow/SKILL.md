@@ -1,17 +1,18 @@
 ---
 name: engineering-flow
-description: "工程三阶段工作流总览（需求→实践→复核）：阶段地图、术语、目录与产物契约。用户输入 /engineering-flow，或首次使用本工作流、不确定下一步用哪个 skill 时加载。"
+description: "工程四阶段工作流总览（需求→实践→测试→复核）：阶段地图、术语、目录与产物契约。用户输入 /engineering-flow，或首次使用本工作流、不确定下一步用哪个 skill 时加载。"
 whenToUse: "用户调用 /engineering-flow，或新接手项目、想确认这套流程如何衔接时。"
 metadata:
   workflow: engineering-flow
 ---
 
-# 工程三阶段工作流（engineering-flow）
+# 工程四阶段工作流（engineering-flow）
 
-项目从想法走到可信交付的三段式流程：**需求 → 实践 → 复核**。
+项目从想法走到可信交付的四段式流程：**需求 → 实践 → 测试 → 复核**。
 中间产出先放进项目目录下的 `sandbox/<会话>/`；复核确认后，才由 `/review-to-docs` 合并进 `docs/`。
+测试阶段可选：`practice-handoff` 按默认规则决定是否进入（有可运行产物 / 硬件 → 测；纯文档 / 设计 → 可跳过并写原因）。
 
-本页是总览与共享契约；具体动作由 `request-*` / `practice-*` / `review-*` 这些 skill 执行。
+本页是总览与共享契约；具体动作由 `request-*` / `practice-*` / `test-*` / `review-*` 这些 skill 执行。
 
 ## 1. 流程地图
 
@@ -24,8 +25,15 @@ metadata:
 | 实践 | `/practice-start` | 接手、核对、复述计划、开工 | 更新 `PROGRESS.md` |
 | 实践 | `/practice-log` | 专家级实践日志：进度、隐藏风险、问题/根因、方案、验证、术语 | 追加 `PROBLEMS.md` |
 | 实践 | `/practice-change-request` | 需求要细化/要拍板时：带选项的变更申请，批准后更新 `REQUEST.md` | `REQUEST.md` §8、`PROGRESS.md` |
-| 实践 | `/practice-verify` | 按验收标准逐条验证并留证 | `evidence/`、`PROGRESS.md` |
-| 实践 | `/practice-handoff` | 交接给复核 Agent | `HANDOFF.md` + 可复制提示词 |
+| 实践 | `/practice-verify` | 实践 Agent 自测：按验收标准逐条验证并留证 | `evidence/`、`PROGRESS.md` |
+| 实践 | `/practice-handoff` | 决定是否测试；交接给测试 Agent 或复核 Agent | `HANDOFF.md` + 可复制提示词 |
+| 测试 | `/test-start` | 测试接手 + 测试计划：从 R-xx 与改动导出用例 | `TEST-PLAN.md`、`TEST-LOG.md` 骨架 |
+| 测试 | `/test-closed-loop` | 在板闭环：烧录 → 激励 → SWD/JTAG/RTT/UART 回读 → 对判据 → 留证（兼顾 R-xx 验收） | `TEST-LOG.md`、`evidence/` |
+| 测试 | `/test-regression` | 回归测试：原功能是否被改坏 | `TEST-LOG.md` |
+| 测试 | `/test-robustness` | 鲁棒性 / 稳定性：异常输入、边界、故障注入、长稳 | `TEST-LOG.md` |
+| 测试 | `/test-log` | 测试日志 + 缺陷单 `BUG-xx`（专家语言 + 术语） | 追加 `TEST-LOG.md` |
+| 测试 | `/test-report` | 测试报告与判定（覆盖矩阵、遗留风险） | `TEST-REPORT.md` |
+| 测试 | `/test-handoff` | 按结论分流：通过 → 复核；不通过 → 实践修复 | `HANDOFF.md` + 可复制提示词 |
 | 复核 | `/review-brief` | 只读 docs 生成项目简报（复核前读懂 / 沉淀后验读） | 对话里的简报 |
 | 复核 | `/review-submit` | 独立复核：需求完备性 + 实现验证覆盖 | `REVIEW.md` |
 | 复核 | `/review-to-docs` | 把确认后的成果与经验合并进 `docs/` | `docs/` 更新 + 索引 |
@@ -33,10 +41,14 @@ metadata:
 常规链路：
 
 `/request-dig` → `/request-explain` → `/request-to-spec` → `/request-handoff`
-→（新对话）`/practice-start` → 实践（`/practice-log` 按需记录；`/practice-verify` 验证）→ `/practice-handoff`
+→（新对话）`/practice-start` → 实践（`/practice-log`、`/practice-change-request`、`/practice-verify`）→ `/practice-handoff`
+→（需要测试时，新对话）`/test-start` → 测试（`/test-closed-loop`、`/test-regression`、`/test-robustness`、`/test-log`）→ `/test-report` → `/test-handoff`
 →（新对话）`/review-submit` → `/review-to-docs`。
 
-进度 `PROGRESS.md` 由实践 Agent 随做随更新：`practice-start` 初始化、`practice-log` / `practice-verify` / `practice-handoff` 顺带更新；不再有单独的“更新进度”命令。
+- **测试阶段可选**：`practice-handoff` 按默认规则（有可运行产物 / 硬件 → 测；纯文档 / 设计 → 可跳过并写原因）判断，并把决定写进 `HANDOFF.md`。
+- **测试不通过**：`/test-handoff` 输出「实践 Agent 修复」提示词 → 修复（`practice-start`）→ `practice-handoff` 再交测试 → 复测（`test-start` 读已有 TEST-PLAN / REPORT，进入复测轮次）→ …
+- **测试通过 / 有条件通过 / 不适用**：`/test-handoff` 输出「复核 Agent」提示词。
+- 进度 `PROGRESS.md` 由实践 / 测试 Agent 随做随更新；没有单独的“更新进度”命令。
 
 复核前想先熟悉项目时，可用 `/review-brief` 只读生成一篇项目简报；复核沉淀后也可以再用它检验 docs 是否够一个新人 / 新 Agent 读懂。
 
@@ -45,9 +57,13 @@ metadata:
 - **收敛**：描述**过程**。经过几轮问答，新的问题分支越来越少、不再冒出新方向、剩余待决项可以收尾 —— “需求已收敛”。
 - **完备**：描述**结果属性**。需求覆盖目标、范围、非目标、约束与验收标准；每条可判定；无矛盾；无阻断性未决项 —— “需求已完备”。
 - **闭环**：描述**交付属性**。每条需求都能追溯到实现与验证证据，没有悬空项 —— “需求—实现—验证闭环”。经验沉淀进 docs 是后续长期维护动作，不叫闭环。
+- **在板闭环测试**：烧录目标固件 → 施加激励 → 经 SWD / JTAG / RTT / UART 等调试接口回读观测 → 与验收判据比对 → 结论 / 复测。标准叫法 **on-target verification（在板验证）**。
+- **回归测试（regression test）**：改动后确认**原有功能没有退化**。
+- **鲁棒性 / 稳定性测试（robustness / stability, soak）**：异常输入、边界、故障注入、长时间运行下是否稳定可恢复。
+- **冒烟检查（smoke check）**：只指浅层健康检查（启动、通信、最小应答），**不是**鲁棒性；可作为在板闭环的第一步。
 - **需求文档（活文档 / living document）**：`REQUEST.md` 在需求阶段确认后落盘为 v1；**实践阶段由实践 Agent 直接维护、随做随改**。每次实质修改在 §8 变更记录追加一行（日期、改了什么、为什么/依据），并告知用户；它没有“冻结”这一说。
 
-推荐说法：需求阶段先**收敛**，确认**完备**后落盘；实践阶段把 `REQUEST.md` 当**活文档**持续维护；复核阶段验收**闭环**。
+推荐说法：需求阶段先**收敛**，确认**完备**后落盘；实践阶段把 `REQUEST.md` 当**活文档**持续维护；测试阶段用**在板闭环 + 回归 + 鲁棒性**取证；复核阶段验收**闭环**。
 只谈“需求逐渐完善”时，用“**收敛**”最准确；不要用“闭环”指代内容变完整。
 
 ## 3. 目录与产物契约
@@ -59,30 +75,35 @@ metadata:
 | 文件 | 角色 | 谁写 |
 |---|---|---|
 | `REQUEST.md` | 需求文档（活文档，唯一需求来源） | request-to-spec 创建；实践阶段由实践 Agent 直接维护并记 §8 变更记录 |
-| `PROGRESS.md` | 进度与需求覆盖，唯一进度来源 | 需求阶段初始化；实践阶段随做随更新（start / log / verify / handoff） |
+| `PROGRESS.md` | 进度与需求覆盖，唯一进度来源 | 需求阶段初始化；实践 / 测试阶段随做随更新 |
 | `PROBLEMS.md` | 实践日志：进度、隐藏风险、问题/根因、方案、验证、术语；`P-01` 起追加 | practice-log |
-| `HANDOFF.md` | 当前交接单（需求→实践、实践→复核） | request-handoff、practice-handoff |
+| `TEST-PLAN.md` | 测试计划与用例（`TC-xx`）：范围、判据、环境、入口 / 退出条件 | test-start |
+| `TEST-LOG.md` | 测试运行记录 + 缺陷单（`BUG-xx`），专家语言 + 术语 | test-start 建骨架；test-closed-loop / regression / robustness 记运行；test-log 记缺陷 |
+| `TEST-REPORT.md` | 测试报告：覆盖矩阵 + 测试结论（`通过` / `有条件通过` / `不通过` / `不适用`） | test-report |
+| `HANDOFF.md` | 当前交接单（需求→实践、实践→测试 / 复核、测试→复核 / 实践修复） | request-handoff、practice-handoff、test-handoff |
 | `REVIEW.md` | 复核报告 | review-submit |
-| `evidence/` | 原始证据（命令输出、截图、日志等） | 实践按需；复核只追加 `review-*` 证据文件 |
+| `evidence/` | 原始证据（命令输出、截图、日志、遥测等） | 实践、测试按需；复核只追加 `review-*` 证据文件 |
 
-- 编号：`G-` 目标、`R-` 需求、`C-` 约束、`D-` 决策、`Q-` 未决问题/假设、`P-` 问题。编号一旦给出不复用、不改号。
+- 编号：`G-` 目标、`R-` 需求、`C-` 约束、`D-` 决策、`Q-` 未决问题/假设、`P-` 实践问题、`TC-` 测试用例、`BUG-` 测试缺陷。编号一旦给出不复用、不改号。
 - 优先级：`Must`（必须）/ `Should`（应该）/ `Could`（可选）。
 - 需求条目状态（`REQUEST.md` §4 的“状态”列）：`生效` / `不做（用户确认）`。假设、待定只放 §7 的 `Q-xx`，不写成 `R-xx` 需求。
-- 阶段：`需求` / `实践` / `复核`；`PROGRESS.md` 的 `当前状态`：`未开始` / `进行中` / `阻塞` / `待复核` / `已完成`。
+- 阶段：`需求` / `实践` / `测试` / `复核`；`PROGRESS.md` 的 `当前状态`：`未开始` / `进行中` / `阻塞` / `待测试` / `待复核` / `已完成`。
 - 需求覆盖状态（`PROGRESS.md`）：`未开始` / `进行中` / `已实现（未验证）` / `已验证` / `阻塞` / `不做（用户确认）`。
+- 测试结论四档：`通过` / `有条件通过` / `不通过` / `不适用`；缺陷严重度：`Blocker` / `Critical` / `Major` / `Minor`。
 - 复核结论三档：`通过` / `有条件通过` / `驳回`。
 
 ## 4. 全局规则
 
-1. **单一真源**：需求只认 `REQUEST.md`；进度只认 `PROGRESS.md`；问题只认 `PROBLEMS.md`。其他文件引用它们（给路径/编号），不整段复制。
+1. **单一真源**：需求只认 `REQUEST.md`；进度只认 `PROGRESS.md`；实践问题只认 `PROBLEMS.md`；测试运行 / 缺陷只认 `TEST-LOG.md`；测试结论只认 `TEST-REPORT.md`。其他文件引用它们（给路径/编号），不整段复制。
 2. **证据诚实**：区分“设计/推断”与“已验证”。没实际跑过的验证就写“未验证”，不升档、不编造。项目若有 `设计/验证/量产` 之类的证据档位制度，沿用项目自己的。
 3. **需求文档是活文档**：实践阶段可以直接修改 `REQUEST.md`（改条目、加条目、调整验收标准），但每次实质修改必须在 §8 变更记录追加一行（日期、改了什么、为什么/依据），并在回复里告知用户。涉及范围 / 验收口径的重大变化、或需要用户在多个方案里拍板的，先用 `/practice-change-request` 提带选项的申请，等批准后再改。不允许无记录地改需求。
-4. **阶段门禁**：`docs/` 只在 `/review-to-docs` 阶段改；未确认的 `sandbox/` 内容不直接进长期文档。不删 sandbox，不主动 `git commit`/push，除非用户要求。
+4. **阶段门禁**：`docs/` 只在 `/review-to-docs` 阶段改；未确认的 `sandbox/` 内容不直接进长期文档。需要测试的项目，测试结论为 `通过` / `有条件通过` 后才进入复核；`不通过` 先回实践修复再复测。不删 sandbox，不主动 `git commit`/push，除非用户要求。
 5. **幂等**：重复运行同一个 skill = 更新/补齐，不产生重复文件或重复条目；保留历史变更记录。
 6. **项目约定优先**：动文件前先看项目根 `AGENTS.md`、`README.md` 与 `docs/` 现状；沿用已有命名、术语、文档结构、模板与安全规则。
 7. **写给下一位 Agent**：产物按“冷启动接手”标准写：路径、状态、下一步、依赖清晰；带时间戳，并提醒“状态只在此刻为真”。
 8. **重大变更用户拍板**：方向、范围、验收口径、取舍的重大变化由用户决定；agent 负责给选项与推荐，不替用户拍板。实践中的细节修正可直接维护 `REQUEST.md`，但必须记入 §8 并告知用户。
 9. **操作限定在工程目录**：本工作区上层可能是多个工程共用的 git 仓库；`git` 命令用 `git -C <工程目录> status --short -- .` / `git -C <工程目录> diff --stat -- .` 限定到该工程，不要用整仓状态判断某个工程的改动。
+10. **测试独立**：测试 Agent 只测不改（不改代码 / 固件 / `REQUEST.md` / `docs/`），只写测试文档与证据；缺陷交回实践 Agent 修，再由测试复测。测试判据来自 `REQUEST.md` 的验收标准，不是实践 Agent 的 `PROGRESS.md` 自述。
 
 ## 5. 常见误用
 
@@ -91,6 +112,10 @@ metadata:
 - 实践时无记录地改需求 → 可以直接改 `REQUEST.md`，但要在 §8 变更记录记明并告知用户；重大变化先问用户。
 - 把 `REQUEST.md` 当冻结文档不敢改 → 它是活文档，实践 Agent 直接维护并记录即可。
 - 所有小修都提变更申请 → 只有需要用户拍板的才走 `/practice-change-request`；普通细化直接改 + §8 记录。
-- 拿“文档里写了”当验证 → 看证据，实际跑检查（`/practice-verify`）。
+- 拿“文档里写了”当验证 → 看证据，实际跑检查（`/practice-verify` 自测，`test-*` 独立测试）。
+- 把“冒烟测试”当鲁棒性 → 冒烟只是浅层健康检查；原功能回归用 `/test-regression`，异常 / 长稳用 `/test-robustness`。
+- 只烧录成功就算闭环 → 必须有“激励 → 回读观测 → 对判据 → 结论”的闭环证据（`/test-closed-loop`）。
+- 测试 Agent 顺手改代码 → 只测不改；缺陷单交回实践 Agent 修再复测。
+- 测试不通过直接进复核 → `/test-handoff` 应回实践修复，再复测。
 - 把 sandbox 整个复制进 docs → 按 `/review-to-docs` 合并、去重、更新索引。
 - 把 `/practice-log` 写成一句“已修好” → 按「开发进度 / 隐藏风险 / 表层问题 / 根本问题 / 解决方案 / 验证思路 / 术语」写全，用专家语言。

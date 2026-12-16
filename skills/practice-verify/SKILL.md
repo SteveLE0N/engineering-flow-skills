@@ -1,16 +1,16 @@
 ---
 name: practice-verify
-description: "实践阶段④｜验证与取证：按 REQUEST.md 的验收标准逐条验证并留存真实证据。用户输入 /practice-verify 或准备进入复核前使用。"
-whenToUse: "用户调用 /practice-verify；完成实现后、里程碑处、或准备进入复核阶段前。"
+description: "实践阶段④｜实践自测与取证：按 REQUEST.md 的验收标准逐条验证并留存真实证据。用户输入 /practice-verify，或在完成实现、里程碑、准备交接测试/复核前使用。"
+whenToUse: "用户调用 /practice-verify；完成实现后、里程碑处、或准备交接测试 / 复核前。"
 metadata:
   workflow: engineering-flow
   phase: practice
   step: 4
 ---
 
-# practice-verify — 验证与取证
+# practice-verify — 实践自测与取证
 
-按 `REQUEST.md` 的验收标准逐条验证，记录实际证据。准备进入复核、或用户问“怎么证明它是对的”时使用；也可以在里程碑处使用。
+按 `REQUEST.md` 的验收标准逐条验证，记录实际证据。这是**实践 Agent 的自测（self-check）**，不等于测试阶段的独立测试；独立测试由测试 Agent 的 `test-*` 完成，有测试阶段时以其结论（`TEST-REPORT.md`）为准。
 
 > 共享约定见 `engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
 

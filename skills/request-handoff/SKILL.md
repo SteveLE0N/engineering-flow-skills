@@ -59,7 +59,7 @@ metadata:
 
 - 用 `/practice-start` 接手：核对现状 → 复述理解与计划 → 更新 `PROGRESS.md` → 开始实践。
 - 过程中：`/practice-log` 记问题与隐藏风险；`/practice-verify` 验证；`PROGRESS.md` 随做随更新。
-- 完成后：`/practice-handoff` 交接复核。
+- 完成后：`/practice-handoff` 决定并交接：需要测试 → 测试 Agent；不需要（纯文档 / 设计）→ 复核 Agent。
 
 ## 5. 禁止 / 注意
 
@@ -86,7 +86,7 @@ metadata:
 4. 工程目录的 AGENTS.md / README.md 与相关 docs/
 
 先向我简短复述你的理解与实施计划，并核对现状；没有阻塞性歧义就开始做，有就列出来问我。
-规则：不要重做需求访谈；REQUEST.md 是活文档，直接改可以，但每次实质修改要写入 §8 变更记录并告知我；重大范围 / 验收变化或需要我拍板的方案取舍，用 practice-change-request 提选项、等我批准后再改；边做边更新 PROGRESS.md，遇到问题用 practice-log 记录到 PROBLEMS.md；完成后用 practice-handoff 交接复核。
+规则：不要重做需求访谈；REQUEST.md 是活文档，直接改可以，但每次实质修改要写入 §8 变更记录并告知我；重大范围 / 验收变化或需要我拍板的方案取舍，用 practice-change-request 提选项、等我批准后再改；边做边更新 PROGRESS.md，遇到问题用 practice-log 记录到 PROBLEMS.md；完成后用 practice-handoff 决定并交接（需要测试→测试 Agent，否则→复核 Agent）。
 ````
 
 ## 注意
