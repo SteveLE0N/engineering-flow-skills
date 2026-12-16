@@ -1,6 +1,6 @@
 ---
 name: test-robustness
-description: "测试阶段④｜鲁棒性与稳定性：用无效输入、边界值、异常时序、断连/掉电/故障注入与长稳循环，验证系统在恶劣条件下稳定且可恢复。用户输入 /test-robustness 时使用。"
+description: "测试执行④｜鲁棒性与稳定性：用无效输入、边界值、异常时序、断连/掉电/故障注入与长稳循环，验证系统在恶劣条件下稳定且可恢复。用户输入 /test-robustness 时使用。"
 whenToUse: "用户调用 /test-robustness；需要在异常输入、边界或长时间运行下验证稳定性 / 鲁棒性时。"
 metadata:
   workflow: sop-engineering-flow

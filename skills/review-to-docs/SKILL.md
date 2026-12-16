@@ -16,7 +16,7 @@ metadata:
 
 ## 先读，再改
 
-1. 会话目录：`REQUEST.md`、`PROGRESS.md`、`PROBLEMS.md`、`REVIEW.md`、`HANDOFF.md`、`evidence/`；若走过测试阶段，还有 `TEST-PLAN.md`、`TEST-LOG.md`、`TEST-REPORT.md`。
+1. 会话目录：`REQUEST.md`、`PROGRESS.md`、`PROBLEMS.md`、`REVIEW.md`、`HANDOFF.md`、`evidence/`；若走过测试阶段，还有 `TEST-PLAN.md`、`TEST-TOOLING.md`、`TEST-LOG.md`、`TEST-REPORT.md`、`testbed/`。
 2. 工程 `docs/` 现状：目录结构、`README.md` 的文档表、`AGENTS.md` 的信息优先级、现有核心文档（需求、项目/系统概览、状态、决策、复盘、证据、评审等）与模板 / 约定。
 3. 搞清楚每个 docs 文件的职责与写法，再做**最小必要**更新；沿用既有语言、标题层级、编号、术语与文件名风格。工程已有评审档案 / 文档规范（如 `docs/reviews/`、`docs/evidence/`）时按既有规范落位，本 skill 不替代项目制度。
 4. 核对改动范围用 `git -C <工程目录> status --short -- .` / `git -C <工程目录> diff --stat -- .` 限定在工程目录内。
@@ -32,7 +32,7 @@ metadata:
    - 没有合适去处再新建（如 `docs/lessons/<topic>.md` 或 `docs/TROUBLESHOOTING.md`），并在 docs 索引 / README 中登记；
    - 每条写清：现象 / 触发 → 根因 → 隐藏风险 → 解决 / 规避 → 验证与证据 → 适用范围 / 可复用结论；不要把未验证的猜测写成定论；
    - **术语** → 把反复出现、有价值的专业术语（中英对照 + 简要解释）并入项目已有术语表（如 `docs/GLOSSARY.md`、术语章节）；没有就放进对应的经验文档，别让术语散落在过程日志里。
-4. **测试结论与测试资产** → 把 `TEST-REPORT.md` 的最终结论、覆盖矩阵（精简）、未验证项、已知限制与测试环境（固件版本 / 板卡 / 接口）并入项目已有的验证 / 测试 / 证据文档；可复用的测试用例、脚本、台架配置（来自 `TEST-PLAN.md` / `TEST-LOG.md`）放到项目约定位置（如 `tools/tests/`、`docs/verification/`）并登记索引。测试发现的典型缺陷与复测结论（`BUG-xx`）并入经验文档。未验证项与已知限制照实写，不升档；测试不适用时说明原因。
+4. **测试结论与测试资产** → 把 `TEST-REPORT.md` 的最终结论、覆盖矩阵（精简）、未验证项、已知限制与测试环境（固件版本 / 板卡 / 接口）并入项目已有的验证 / 测试 / 证据文档；可复用的测试用例、脚本、台架配置（来自 `TEST-PLAN.md` / `TEST-TOOLING.md` / `TEST-LOG.md` / `testbed/`）放到项目约定位置（如 `tools/tests/`、`docs/verification/`）并登记索引。测试发现的典型缺陷与复测结论（`BUG-xx`）并入经验文档。未验证项与已知限制照实写，不升档；测试不适用时说明原因。
 5. **证据** → 长期文档要引用真实证据路径；若原证据在 sandbox 且需要长期保留，**复制**到 `docs/evidence/` 并更新引用（不要移动或删除 sandbox 原件）；纯过程性内容留在 sandbox。保留项目证据档位（如 `设计 / 验证 / 量产`）。
 6. **索引与导航** → 更新 `README.md` 的文档表、`docs/` 索引，以及 `AGENTS.md` 中“读哪些文档”的指引（只在必要时；保持精简）。
 7. **一致性** → 同一结论在多份文档中不矛盾；过期结论更新或标注；日期、版本、状态同步；引用路径 / 行号核对可用；若项目有文档检查脚本（如 `tools/lint.ps1`）就跑它。

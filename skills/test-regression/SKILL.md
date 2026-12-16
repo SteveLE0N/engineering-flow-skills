@@ -1,6 +1,6 @@
 ---
 name: test-regression
-description: "测试阶段③｜回归测试：对照改动前基线 / 已知良好版本，验证原功能没有被改坏（全量 Must + 改动影响面）。用户输入 /test-regression 或代码/固件修改后需要确认旧功能未退化时使用。"
+description: "测试执行③｜回归测试：对照改动前基线 / 已知良好版本，验证原功能没有被改坏（全量 Must + 改动影响面）。用户输入 /test-regression 或代码/固件修改后需要确认旧功能未退化时使用。"
 whenToUse: "用户调用 /test-regression；完成修改（尤其修 BUG 后）需要确认原功能没有退化时。"
 metadata:
   workflow: sop-engineering-flow

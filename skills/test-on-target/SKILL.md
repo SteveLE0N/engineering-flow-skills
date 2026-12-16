@@ -1,6 +1,6 @@
 ---
 name: test-on-target
-description: "测试阶段②｜在板闭环测试：烧录并锁定固件版本 → 施加激励 → 经 SWD/JTAG/RTT/UART 回读 → 对照 R-xx 验收判据 → 留证/复测。用户输入 /test-on-target 或需在目标板上闭环验证时使用。"
+description: "测试执行②｜在板闭环测试：烧录并锁定固件版本 → 施加激励 → 经 SWD/JTAG/RTT/UART 回读 → 对照 R-xx 验收判据 → 留证/复测。用户输入 /test-on-target 或需在目标板上闭环验证时使用。"
 whenToUse: "用户调用 /test-on-target；需要在目标硬件上按验收标准验证（在板闭环测试）时。"
 metadata:
   workflow: sop-engineering-flow

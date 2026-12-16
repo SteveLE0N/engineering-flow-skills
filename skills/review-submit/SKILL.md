@@ -21,7 +21,7 @@ metadata:
 ## 输入（按顺序读）
 
 1. 会话目录：`HANDOFF.md`、`REQUEST.md`（需求文档 + 变更记录；现行版）、`PROGRESS.md`、`PROBLEMS.md`、`evidence/`；已有 `REVIEW.md` 也看，并标明是上一轮。
-2. **测试产物（若走过测试阶段）**：`TEST-REPORT.md`（测试结论 + 覆盖矩阵）、`TEST-LOG.md`（运行记录 + `BUG-xx`）、`TEST-PLAN.md`；没有这些时，看 `HANDOFF.md` 是否写明 `测试阶段：不适用（原因）`（仅纯文档 / 设计可跳过）。
+2. **测试产物（若走过测试阶段）**：`TEST-PLAN.md`（测试准备：用例 / 判据 / `TR-xx`）、`TEST-TOOLING.md`（台架 / 工具）、`TEST-REPORT.md`（测试结论 + 覆盖矩阵）、`TEST-LOG.md`（运行记录 + `BUG-xx`）；没有这些时，看 `HANDOFF.md` 是否写明 `测试阶段：不适用（原因）`（仅纯文档 / 设计可跳过）。
 3. 工程：`AGENTS.md`、`README.md`、`docs/`（现有长期文档）、实际代码 / 产物、工程目录内的 `git -C <工程目录> status --short -- .` / `git -C <工程目录> diff --stat -- .`。
 4. **不要只信文档**：文档写“完成 / 已验证”要去看实际实现和证据；只有设计或推断的，按未验证算。能实际跑的只读检查就跑。
 
