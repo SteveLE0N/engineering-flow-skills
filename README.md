@@ -37,7 +37,7 @@ powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
 | 阶段 | 命令 | 做什么 |
 |---|---|---|
 | SOP 总览 | `/sop-engineering-flow` | 五阶段 SOP 总览：阶段地图、术语、目录与产物契约（约定/索引，不是流程步骤） |
-| 需求 | `/request-dig` | 分轮问答，把需求问到收敛（含可验证性 / 可测试性线索） |
+| 需求 | `/request-dig` | 分轮问答，把需求问到收敛（含可验证性 / 可测试性线索）；粗问后按「工作组轮次」估规模，超 1 轮则按功能模块拆成多个小需求并输出拆分包 |
 | 需求 | `/request-explain` | 用自己的话复述理解，让用户校验 |
 | 需求 | `/request-to-spec` | 写 `REQUEST.md`（含 §9 验证与可测试性初步）+ `PROGRESS.md` 到 `sandbox/<会话>/` |
 | 需求 | `/request-handoff` | 决定是否测试；写 `HANDOFF.md` + 给测试准备 Agent 或实践 Agent 的提示词 |
@@ -77,7 +77,20 @@ powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
   /review-brief（可选）→ /review-submit → 用户确认 → /review-to-docs
 ```
 
+**大需求拆分时**（`request-dig` 规模门判定超过 1 个工作组轮次）：
+
+```
+/request-dig（粗问 → 规模评估 → 按功能模块拆）
+  → 拆分包（只在对话里：公共背景/约束 + 同批清单 + S-01..S-0n 小需求卡）
+  → 每片交独立 request agent（request 阶段可并行）
+      /request-dig（小需求模式）→ /request-explain → /request-to-spec → /request-handoff
+      → /test-prepare → /practice-start … /practice-handoff → /test-* → /review-submit → /review-to-docs
+  → 实践 / 测试 / 复核按依赖串行；每片复核 + 沉淀 docs 后再下一片
+```
+
 - **需求阶段**：先**收敛**（问完开放问题），确认**完备**，落盘成 `REQUEST.md`。
+- **规模门（工作组轮次）**：`request-dig` 粗问后先按「1 个工作组轮次」估规模（**不是人日**）；粗估输出「约 N 轮 + 规模画像」。超 1 轮按功能模块拆成小需求；高未知先尖峰；首片可超 1 轮但须用户明确接受。参考上限与细则见 `request-dig` / `sop-engineering-flow` §1.1。
+- **拆分不设总盘**：拆分包只在对话里（公共背景 / 约束 + 同批清单 + 每片 `S-xx` 小需求卡），不落盘、不建 ROADMAP / SPLIT；每片有独立 `REQUEST.md` / `PROGRESS.md`，在其头部记拆分来源 / 同批 / 前置依赖。
 - **需求阶段包含可验证性 / 可测试性问答**：`request-dig` 会把「每条验收怎么验、需要哪些观测 / 控制接口、现有台架 / 工具」问出来，`request-to-spec` 写进 `REQUEST.md` §9；它是测试准备的原料，完整测试计划仍由独立测试 Agent 的 `/test-prepare` 完成。
 - **测试准备（实践前）**：`test-prepare` 只依据 `REQUEST.md` 的验收标准（与 §9 线索）导出 `TEST-PLAN.md`（测试方法 / 用例 / 判据）与 `TEST-TOOLING.md`（测试台架 / 工具 / 自检）。**测试判据先于实现**，不按实现反推，避免削足适履（implementation-coupled tests）。发现需求缺少可观测性 / 测试接口 → 提**可测试性需求 `TR-xx`**，经用户批准写入 `REQUEST.md`，实践必须实现。
 - **实践阶段**：把 `REQUEST.md` 当**活文档**直接维护；实质修改记入 §8 变更记录；需要用户拍板的需求细化/变更走 `/practice-change-request`。
@@ -88,6 +101,8 @@ powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
 ## 产物契约
 
 会话目录：`<工程目录>/sandbox/<YYYY-MM-DD>-<topic-slug>/`
+
+拆分后每个小需求独立一个会话目录（`S-xx`）；拆分批次本身不落盘（拆分包只在对话里）。
 
 | 文件 | 角色 |
 |---|---|
@@ -103,7 +118,7 @@ powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
 | `REVIEW.md` | 复核报告 |
 | `evidence/` | 原始证据（命令输出、截图、日志、遥测等） |
 
-- 编号：`G-` 目标、`R-` 需求、`C-` 约束、`D-` 决策、`Q-` 未决问题/假设、`P-` 实践问题、`TR-` 可测试性需求、`TC-` 测试用例、`BUG-` 测试缺陷。编号给出后不复用、不改号。
+- 编号：`S-` 小需求 / 切片（拆分包）、`G-` 目标、`R-` 需求、`C-` 约束、`D-` 决策、`Q-` 未决问题/假设、`P-` 实践问题、`TR-` 可测试性需求、`TC-` 测试用例、`BUG-` 测试缺陷。`S-xx` 用于跨片引用；片内 `R-xx` 只在本片有效。编号给出后不复用、不改号。
 - 复核结论三档：`通过` / `有条件通过` / `驳回`；测试结论四档：`通过` / `有条件通过` / `不通过` / `不适用`。
 - 术语：过程用「收敛」；质量属性用「完备」；交付追溯用「闭环」；需求文档是「活文档（living document）」。
 - 在板闭环测试 = 激励 → 板端运行 → 通过 SWD / UART 等回读观测 → 对判据 → 结论 / 复测；「冒烟检查」只指浅层健康检查，不是鲁棒性测试。
