@@ -34,6 +34,7 @@ metadata:
 ```
 
 - **Project Leader**：[project-lead](../project-lead/SKILL.md)。盘点需求，根据工作量把大需求按功能拆包、把相关小需求合成包，估算，分配给多个 Team Leader；调度依赖、名额与共享资源；汇总全局问题；管理 `main` 集成队列并执行你批准的合入。
+- **Project Leader 任期**：[project-lead-retire](../project-lead-retire/SKILL.md) 由旧在任者冻结新派单、排空旧树、写 `LEADERSHIP_HANDOFF.md` 并标 `retired`；[project-lead-hire](../project-lead-hire/SKILL.md) 在新的顶层会话核验交接并成为下一代唯一 `active`。同一项目任一时刻只有一个 active 负责人；旧树的 Team Leader 不可由新根直接管理，须按产物新建。
 - **Team Leader**：[team-lead](../team-lead/SKILL.md)。每个活跃工作包一个，对包交付负责；接手重估，包内再拆 `S-xx`／任务，调度专业子 Agent，组织功能内集成；功能内问题直接问用户，跨功能／全局上报 Project Leader。
 - **专业 Agent**：由 Team Leader 以独立、新鲜上下文启动，按角色手册工作并回报。实践、独立测试执行、独立复核必须是不同 Agent；Leader 默认不亲自兼这些角色。
 - **用户**：只做人的决策和最终合入批准；无需手工复制提示词、逐阶段开新对话。
@@ -46,7 +47,7 @@ Project Leader 和 Team Leader 都是可见的 Agent 对话；专业工作 Agent
 2. **粗切工作包**：大需求按端到端可交付的功能模块拆；相关且有共同交付边界的小需求合并为一个内聚工作包。禁止按代码层／目录硬切、按条数平均切，或用它制造第二套需求正文。
 3. **估算**：用相对负载点或工作组轮次＋规模画像（主题、验收条数、模块、测试环境、高未知、预计轮次、置信度），不按人日。需求澄清后 Team Leader 必须重估；超出容量约定即回报 Project Leader 重切、排队、调资源或改派；改变范围／验收须用户批准。
 4. **容量硬约束**：每个 Team Leader 同时 **1 个活跃工作包**；包内同时进入实现或测试执行的切片最多 **2 个**。团队总数不设固定业务上限，但受运行时 8 名额、硬件／构建等共享资源和用户决策容量约束。
-5. **分派**：为工作包建功能分支／worktree／阶段目录，启动一个 Team Leader（DSH 本地 subagent，depth 1；名称如 `team-01`），通过初始任务单交目标、边界、依赖、估算、资源与路径。分配变化由 Project Leader 写看板；Team Leader 只维护自己的 `WORK_PACKAGE.md`。
+5. **分派**：为工作包建功能分支／worktree／阶段目录，启动一个 Team Leader（DSH 本地 subagent，depth 1；自描述名称如 `wp01-team-lead`，description 以 `[WP-01][Team Leader]` 开头），通过初始任务单交目标、边界、依赖、估算、资源与路径。分配变化由 Project Leader 写看板；Team Leader 只维护自己的 `WORK_PACKAGE.md`。
 6. **持续调度**：维护依赖、容量、资源租约、阻塞和待你决策；Team Leader 上报里程碑／风险；Project Leader 更新看板，不重复替它当项目经理。
 
 ## 4. 每个 `S-xx` 的质量门
@@ -94,6 +95,7 @@ Project Leader 和 Team Leader 都是可见的 Agent 对话；专业工作 Agent
 - 用户只批准自己权限内事项：范围、优先级、验收、重大风险、跨功能冲突、每次 main 合并精确 SHA。Leader 可以自行处理可逆技术选择、任务分派和流程调度，不能替用户扩缩范围或代批合入。
 - 看板只由 Project Leader 写，工作包只由其 Team Leader 写；其他成员通过 `send_message` 报告。DSH 的 `team_task_*` 仅可作运行时任务镜像，不能替代文件看板和阶段产物；其 `write_scopes` 只是提示，实际锁由契约和 Git 隔离保证。
 - 任何角色压缩／恢复上下文后先重读自己的角色 skill、看板、工作包与阶段产物；未验证就写“未验证”，缺证据不能升档，不编造完成。
+- **领导权台账** `LEADERSHIP.md`：同一项目只有一个 `active` Project Leader。进入 `retiring` 表示停止新派单／新合入并排空；写完整交接书后才可 `retired` 只读；新顶层会话只有通过 `/project-lead-hire` 才可由 `retired` 转下一代 `active`，普通 `/project-lead` 新会话不得抢写。
 
 ## 8. 旧版角色手册在 2.0 的使用
 

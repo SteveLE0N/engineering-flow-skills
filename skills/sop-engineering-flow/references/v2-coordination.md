@@ -90,3 +90,12 @@ DSH 内置 Team 的一棵树 = 一个根及全部后代。当前运行时默认�
 - Project Leader／Team Leader 在上下文压缩或恢复后先重读自己的 skill、`PROJECT_BOARD.md`、对应 `WORK_PACKAGE.md` 与阶段产物；不以记忆代替落盘事实。
 - Team Leader 发现超载、阻塞或需跨功能协调，发送清晰报告给 Project Leader 并更新工作包状态。任何角色不得用“先做完再说”绕过容量、独立性或审批门。
 - 子 Agent 配额满时不忙等循环；记录 `waiting_resource`，待现有子 Agent 释放名额或由 Project Leader 安排下一轮。Team Leader 可复用独立测试执行者做同一候选的复测，但新正式复核应指定未参与实现／测试的复核者。
+
+## 11. Project Leader 领导权与换届
+
+- 同一项目、同一协调域任一时刻只允许 **1 个 `active` Project Leader**。`sandbox\_coordination\LEADERSHIP.md` 记录当前世代、状态、更新时间、交接书路径；只有它指定的现任可写 `PROJECT_BOARD.md`、派 Team Leader、写批准并合入 main。
+- **计划内交接优先于上下文耗尽救火**：Project Leader 平时薄上下文、全量状态落盘；在自然里程碑（工作包交付／批次合并／新阶段前）可主动换届。不要在实践改到一半、测试执行或未决合入中间退休。
+- **旧负责人 `/project-lead-retire`**（见 [project-lead-retire](../../project-lead-retire/SKILL.md)）：在旧顶层对话加载；先把 `LEADERSHIP.md` 改 `retiring`（禁止新派单、新测试、合入），通知旧 Team 排空到安全原子步骤并落盘；只读核对 main、候选 SHA、worktree、租约；写 `LEADERSHIP_HANDOFF.md`（模板在 `references/templates/`）；归档旧台账并把状态改 `retired`。如果旧树仍在写、交接不全或不能安全冻结，保持 `retiring` 并如实报告，不能假退休。退休后旧负责人只读，不再写看板／工作包／产品。
+- **新负责人 `/project-lead-hire`**（见 [project-lead-hire](../../project-lead-hire/SKILL.md)）：由用户在同一项目根**新开的顶层对话**加载；确认 `LEADERSHIP.md` 为 `retired` 且有完整交接书，独立用 Git／文件核对基线、候选 SHA、产物和旧树是否停稳。发现阻断差异不激活、不派单。核验通过后把旧台账／交接书复制归档到 `leadership\generation-NN\`，写新 `LEADERSHIP.md` 为 `generation: NN+1`、`status: active`，才可恢复调度。
+- **DSH 树边界**：新顶层会话是新的根树，旧 Team Leader／工作 Agent 属于旧根树，不能由新根用 `send_message` 等工具直接管理，也不会自动加入新 Team。旧会话保留为只读历史与证据。新负责人需在确认旧写入停止后，在自己的新树里用自描述名称启动新 Team Leader，并提供交接书、WP 与阶段产物路径；新 TL 从产物接手，不假定继承旧对话记忆。
+- `/project-lead` 用于新项目或同一在任会话恢复；若另一个新顶层会话看到 active／retiring，必须拒绝接管。已有 retired 标记则引导使用 `/project-lead-hire`。旧实验看板没有 `LEADERSHIP.md` 时，在没有用户明确授权或旧负责人未停的情况下不得自行当第二负责人。

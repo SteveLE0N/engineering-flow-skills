@@ -27,7 +27,7 @@
 
 硬约束：每个 Team Leader 同时 **1 个活跃工作包**，包内最多 **2 个实现／测试执行切片**；团队数量不预设固定业务上限，由依赖、运行时名额和共享资源调度。不要把点估算当人天承诺。
 
-**子 Agent 命名（2.0.0-local.2）**：Team Leader 用 `wp01-team-lead`；其工作人员用 `test-design`、`practice`、`test-exec`、`reviewer`、`docs`，完整路径自动是 `wp01-team-lead/test-design`。`description` 统一 `[WP-xx][角色] 动作／对象`，让 UI 直接显示角色。`project-lead` 按事件驱动工作：不轮询等待、不通读长文、只转路径与摘要；所有业务状态以看板／工作包为准，UI 时长不等于状态。
+**子 Agent 命名（2.0.0-local.2 起）**：Team Leader 用 `wp01-team-lead`；其工作人员用 `test-design`、`practice`、`test-exec`、`reviewer`、`docs`，完整路径自动是 `wp01-team-lead/test-design`。`description` 统一 `[WP-xx][角色] 动作／对象`，让 UI 直接显示角色。`project-lead` 按事件驱动工作：不轮询等待、不通读长文、只转路径与摘要；所有业务状态以看板／工作包为准，UI 时长不等于状态。
 
 ## 从 v1 到 v2 的关键变化
 
@@ -39,10 +39,13 @@
 | 需求规模门只有单工作组视角 | Project Leader 做项目级粗切、估算、打包、负载均衡；Team Leader 二次细化并上报超载 |
 | 复核后直接改 docs | 独立复核只给文档候选；用户同意后文档整合 Agent 只在功能 worktree 落 docs-only 提交 |
 | 无明确 main 合并角色 | Project Leader 管集成队列；用户批准最终精确 SHA 后才可合入 |
+| 同一个 Project Leader 长期承载直到上下文耗尽 | 单一 active 负责人＋持久台账；可在里程碑边界由旧负责人写 `LEADERSHIP_HANDOFF.md` 退休，新顶层会话核验后接任（2.0.0-local.3） |
 
 ## 新增顶层入口
 
 - [`project-lead`](skills/project-lead/SKILL.md)：在项目根打开的新对话输入 `/project-lead`，把一批项目需求交给它。它是每项目唯一顶层负责人，分解工作包、启动 Team Leader 并管理全局。
+- [`project-lead-retire`](skills/project-lead-retire/SKILL.md)：在**旧 Project Leader 对话**输入 `/project-lead-retire`。先冻结为 `retiring`、停止新派单并排空／写明旧 Team 树，核对 main 与候选，写 `LEADERSHIP_HANDOFF.md` 后标 `retired` 只读。
+- [`project-lead-hire`](skills/project-lead-hire/SKILL.md)：在**同项目新开顶层对话**输入 `/project-lead-hire`。只有上一代 `retired` 且有完整交接书才可核验并成为下一代唯一 `active`；旧 Team 成员仍属旧根树，不可直接消息管理，新负责人按产物在自己的树中重建 Team Leader。
 - [`team-lead`](skills/team-lead/SKILL.md)：通常由 Project Leader 作为 depth 1 子 Agent 启动；也可加载来了解职责。它负责一个工作包，自动调度其专业子 Agent。
 - [`sop-engineering-flow`](skills/sop-engineering-flow/SKILL.md)：2.0 共享契约总览；细则见 [`v2-coordination.md`](skills/sop-engineering-flow/references/v2-coordination.md) 与模板。
 
@@ -66,6 +69,9 @@
     PROJECT_BOARD.md                 # Project Leader 独占写
     work-packages/WP-xx.md           # 对应 Team Leader 写
     requests/ approvals/ locks/      # Project Leader
+    LEADERSHIP.md                    # 当前世代唯一 active 负责人；retiring/retired 状态
+    LEADERSHIP_HANDOFF.md            # 上一代退休时写的交接书
+    leadership/generation-NN/        # 历届已退休台账与交接归档
   sandbox/<date>-WP-xx-<slug>/       # 阶段产物：REQUEST/TEST-PLAN/证据/REVIEW 等
   <产品代码由各功能 worktree 管理>
 ```
@@ -74,6 +80,7 @@
 - 每个功能分支 `feat/WP-xx-<slug>` 由其 Team Leader 负责，worktree 在工程根外兄弟目录；并行写入的独立切片用短期 `slice/WP-xx/S-yy-<slug>` 分支／worktree，完成后先合回功能分支。
 - 共享代码、构建目录、硬件板卡／烧录器／台架、共享 docs 与用户决策用看板登记／资源租约协调；硬件独占。任何角色不 `reset --hard`、不重写历史、不擅自 push。
 - 最终候选冻结为精确 SHA，独立测试／复核与用户批准都针对它；合入前若 SHA 变化或 `main` 前进产生新整合，批准失效重来。只有 Project Leader 能合入 `main`，且只执行用户已明确批准的提交。
+- 换届不是简单清空上下文：旧负责人写交接、排空旧树并标 `retired`；新顶层会话是新根／新名额池，不能直接控制旧 Team，须核验交接后用新 Team Leader 从产物接手。任何时刻同一项目只有一个 `active` Project Leader。
 
 ## 本机本地试用 v1 → v2
 
@@ -86,7 +93,7 @@ v2 试用期间旧 `EngineeringFlowSkillsSync` 任务暂停，避免它按 v1 �
 
 ## 当前包含的 skill
 
-- **编排**：`project-lead`、`team-lead`、`sop-engineering-flow`
+- **编排**：`project-lead`、`project-lead-retire`、`project-lead-hire`、`team-lead`、`sop-engineering-flow`
 - **需求**：`request-dig`、`request-explain`、`request-to-spec`（`request-handoff` 保留模板）
 - **测试设计**：`test-prepare`
 - **实践**：`practice-start`、`practice-log`、`practice-change-request`、`practice-verify`（`practice-handoff` 保留模板）
