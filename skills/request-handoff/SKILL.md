@@ -8,6 +8,9 @@ metadata:
   step: 4
 ---
 
+> **v2 兼容说明**：工程流程 2.0 不再由用户复制本交接提示词；阶段交接由 Team Leader 自动派发专业子 Agent。本文件仅保留为报告／模板参考，不得要求用户手动转交；实际进度看 Project Board 与 WORK_PACKAGE。
+
+
 # request-handoff — 需求 → 测试准备 / 实践交接
 
 把需求阶段收口成一页交接单 + 一段可直接粘贴给下一个 Agent 的提示词。

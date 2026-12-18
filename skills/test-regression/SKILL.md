@@ -8,6 +8,9 @@ metadata:
   step: 3
 ---
 
+> **v2 角色手册**：独立测试执行 Agent按 Team Leader 指定的候选／基线与影响面执行；结果回报 Team Leader 并记入阶段 TEST-LOG／TEST-REPORT，不改实现。
+
+
 # test-regression — 回归测试
 
 **回归测试（regression test）**：改动后确认**原有行为没有退化**。不是只测新功能，也不能用“以前没问题”代替证据。

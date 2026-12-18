@@ -8,6 +8,9 @@ metadata:
   step: 3
 ---
 
+> **v2 角色手册**：在工程流程 2.0 中，本方法由 Team Leader 按任务单使用，把需求写到 Team Leader 指定的共享 sandbox 阶段目录；不要改动功能 worktree 的正式 docs 或 main。后续 handoff 由 Team Leader 自动调度。
+
+
 # request-to-spec — 落盘需求文档
 
 把已确认的需求写成项目里可长期阅读、并会持续演进的文件：`REQUEST.md`（需求文档，活文档）与 `PROGRESS.md`（初始进度）。

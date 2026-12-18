@@ -8,6 +8,9 @@ metadata:
   step: 4
 ---
 
+> **v2 角色手册**：实践 Agent 按 Team Leader 给定的候选与阶段目录自测、留证并回报；这是自测，不是测试执行者的独立结论。可在自己的 worktree 本地 commit 修复，不 push、不合 main。
+
+
 # practice-verify — 实践自测与取证
 
 按 `REQUEST.md` 的验收标准逐条验证，记录实际证据。这是**实践 Agent 的自测（self-check）**，不等于测试阶段的独立测试；独立测试由测试 Agent 的 `test-*` 完成，有测试阶段时以其结论（`TEST-REPORT.md`）为准。

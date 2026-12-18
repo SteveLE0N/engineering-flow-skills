@@ -8,6 +8,9 @@ metadata:
   step: 5
 ---
 
+> **v2 兼容说明**：工程流程 2.0 不再要求实践 Agent 生成给新对话的交接提示词。Team Leader 根据阶段产物自动集成并派独立测试或复核；本文件仅作报告／检查清单模板参考。
+
+
 # practice-handoff — 实践 → 测试执行 / 复核交接
 
 前置：实现与自测（`/practice-verify`）完成；`PROGRESS.md` 与事实一致；未决问题在 `PROBLEMS.md` / `PROGRESS.md` 有记录。若还有收尾没做，先更新 `PROGRESS.md`、需要时补 `/practice-log`。

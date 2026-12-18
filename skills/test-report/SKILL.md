@@ -8,6 +8,9 @@ metadata:
   step: 6
 ---
 
+> **v2 角色手册**：独立测试执行 Agent 汇总报告并回报 Team Leader；四档结论以真实证据为准，不替独立复核签最终交付意见。
+
+
 # test-report — 测试报告与判定
 
 把本轮测试汇总成一份可复核的 `TEST-REPORT.md`。你是测试 Agent，**只测不改**。

@@ -8,6 +8,9 @@ metadata:
   step: 7
 ---
 
+> **v2 兼容说明**：工程流程 2.0 不再要求测试 Agent 生成给新对话的交接提示词。Team Leader 根据 TEST-REPORT 自动安排修复复测、复核或升级用户；本文件仅作报告格式参考。
+
+
 # test-handoff — 测试交接（按结论分流）
 
 前置：`TEST-REPORT.md` 已有明确结论（没有先 `/test-report`）。你是测试 Agent，**只测不改**。

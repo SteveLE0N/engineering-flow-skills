@@ -8,6 +8,9 @@ metadata:
   step: 1
 ---
 
+> **v2 角色手册**：本方法由 Team Leader 指派的实践 Agent（独立于测试与复核）加载。按 Team Leader 任务单在所属 worktree／分支本地 commit 候选，不 push、不切 main、不改其他工作树或长期 docs。旧文“用户调用／不主动 commit”等由任务单与 sop 2.0 契约覆盖。
+
+
 # practice-start — 接手实践
 
 前置：收到「需求 → 实践」交接（`HANDOFF.md` 或可复制提示词）。本 skill 是实践阶段第一步。

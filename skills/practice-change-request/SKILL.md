@@ -7,6 +7,9 @@ metadata:
   phase: practice
 ---
 
+> **v2 角色手册**：实践 Agent 遇到需求歧义／范围变更时形成带选项的申请回报 Team Leader。功能内由 Team Leader 直接向用户请示，跨功能或全局由 Team Leader 上报 Project Leader；未经批准不改需求或验收。
+
+
 # practice-change-request — 实践中的变更 / 澄清请求
 
 当实践 Agent 发现 `REQUEST.md` 需要细化、有歧义，或必须改范围 / 验收标准时使用。它把“改需求”从悄悄改或直接改，变成：**带选项的申请 → 用户拍板 → 更新需求文档并留痕**。

@@ -8,6 +8,9 @@ metadata:
   step: 2
 ---
 
+> **v2 角色手册**：独立测试执行 Agent 在 Team Leader 给定的候选 SHA 上按计划取证；需要烧录或硬件台架时先确认 Team Leader 已取得 Project Leader 登记的独占租约，结束报告释放。只测不改产品。
+
+
 # test-on-target — 在板闭环测试（on-target verification）
 
 **闭环** = 激励 → 板端运行 → 通过调试 / 日志接口回读观测 → 与判据比对 → 结论 / 复测。只“烧录成功”或“灯亮了”不算闭环：必须有可核对的观测证据和判定。

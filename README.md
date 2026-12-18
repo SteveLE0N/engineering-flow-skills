@@ -1,164 +1,95 @@
-# engineering-flow-skills
+# engineering-flow-skills — 工程流程 2.0（本地实验）
 
-一套给 **DeepSeek Harness（DSH）** 使用的工程五阶段 SOP（标准作业程序）skill：**需求 → 测试准备 → 实践 → 测试执行 → 复核**。
+> **分支说明**：本目录当前为本地 `sop-v2` 实验分支，基于 v1 的 `main@4757caa`。2.0 尚未验证完成，**不要 push 到远端**；`main`／`origin/main` 仍是已验证的 1.x。确认 2.0 能稳定、高效地并行交付后再讨论推送。
 
-把“跟 Agent 聊需求 → 先定测试方法/工具 → 换新对话实践 → 换新对话执行测试 → 换新对话复核 → 沉淀进 docs”的过程，固化为 21 个可复用的 skill，并额外提供 1 个 skill 库同步维护 skill，可跨设备安装使用。
+1.x 是一套给 **DeepSeek Harness（DSH）** 的单工作组流程：需求 → 测试准备 → 实践 → 测试执行 → 复核。它质量门完整，但需要用户人工复制 handoff、逐阶段换对话，跨功能／跨切片几乎全部串行。
 
-> 本仓库只包含 Markdown 指令与 PowerShell 安装脚本，不含任何密钥或隐私数据。
+2.0 保留五阶段的专业方法与真实门禁，把编排改成**层级 Agent 团队 + 自动调度 + 隔离 worktree + 共享看板 + 用户按精确 SHA 批准合入**。
 
-## 安装
+## 2.0 角色
 
-### Windows（PowerShell）
-
-```powershell
-git clone https://github.com/SteveLE0N/engineering-flow-skills.git "$env:USERPROFILE\engineering-flow-skills"
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\engineering-flow-skills\install-skills.ps1"
+```text
+用户
+└─ Project Leader（每项目 1 个，顶层可见根 Agent）
+   ├─ Team Leader A（每个活跃工作包 1 个，可见子 Agent）
+   │  ├─ 测试设计 Agent
+   │  ├─ 实践 Agent(s)
+   │  ├─ 测试执行 Agent
+   │  ├─ 独立复核 Agent
+   │  └─ 文档整合 Agent
+   └─ Team Leader B …
 ```
 
-脚本会把 `skills\` 下的 skill 复制到用户级 `%USERPROFILE%\.dsh\skills\`，之后所有 DSH 工程都能用。
+- **用户**：决定范围、优先级、验收口径、重大风险、跨功能冲突；**每次合入 `main` 必须明确批准最终候选的完整 SHA**。
+- **Project Leader**：把用户的大／小需求按工作量切成内聚工作包（大需求按功能模块拆，小需求相关者可合并），估算负载、分派多个 Team Leader、管理依赖／容量／共享资源／`main` 集成队列，汇总全局问题并执行获批合入。
+- **Team Leader**：向 Project Leader 负责，接手重估；包内继续拆 `S-xx`，自动派发专业子 Agent，组织功能内集成，向用户直接问功能内问题，向 Project Leader 上报超载／跨功能冲突。
+- **专业 Agent**：只做自己的专业工作，不由用户手工传棒。实践、独立测试执行、独立复核必须是不同 Agent；复核只读；Leader 默认不兼这些角色。
 
-在 DSH 里输入 `/` 即可看到这些命令（已打开的会话若菜单没有立即刷新，刷新页面或新开会话即可）。
+硬约束：每个 Team Leader 同时 **1 个活跃工作包**，包内最多 **2 个实现／测试执行切片**；团队数量不预设固定业务上限，由依赖、运行时名额和共享资源调度。不要把点估算当人天承诺。
 
-### 自动更新与多设备同步（Windows）
+## 从 v1 到 v2 的关键变化
 
-每台设备首次接入时做一次引导：克隆仓库、安装 skill、注册当前用户的计划任务。
-
-```powershell
-git clone https://github.com/SteveLE0N/engineering-flow-skills.git "$env:USERPROFILE\engineering-flow-skills"
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\engineering-flow-skills\install-skills.ps1"
-powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\engineering-flow-skills\tools\install-sync-task.ps1"
-Start-ScheduledTask -TaskName EngineeringFlowSkillsSync
-```
-
-计划任务 `EngineeringFlowSkillsSync` 在**用户登录时及之后每 30 分钟**调用仓库里的 `tools\sync-skills.ps1`，只在当前用户登录期间运行。它只在工作区干净且本地落后 `origin/main` 时 fast-forward，再校验并安装：
-
-- 不覆盖未提交／未跟踪改动，不自动合并分叉，不 `reset --hard`、不强推；遇到这些情况会跳过并以非零退出码记录。
-- `git fetch` 临时失败时默认最多尝试 3 次；仍连不上远端时只用现有本地克隆做校验／修复，并以退出码 5 标明“远端新鲜度未确认”，下轮继续尝试。
-- 安装后逐文件校验 SHA-256；受管安装缺失或被改动会自动修复，上游已删除／改名的受管 skill 会按状态清单清理，其他来源的 skill 不动。
-- 日志：`%USERPROFILE%\.dsh\logs\engineering-flow-skills-sync.log`；状态清单：`%USERPROFILE%\.dsh\engineering-flow-skills.state.json`。
-- 固定启动器在 `%USERPROFILE%\.dsh\bin\engineering-flow-skills-sync.ps1`，只调用仓库**最新版**同步脚本；以后同步逻辑本身的改进也会随 push 下发到各设备的下一轮检查。
-
-要改检查频率：在上述 `install-sync-task.ps1` 命令加 `-IntervalMinutes 60`；已有同名任务时要更新它，再加 `-Force`。手动立即检查或同步：
-
-```powershell
-$sync = "$env:USERPROFILE\engineering-flow-skills\tools\sync-skills.ps1"
-powershell -NoProfile -ExecutionPolicy Bypass -File $sync -CheckOnly  # 只检查，不 pull、不安装
-powershell -NoProfile -ExecutionPolicy Bypass -File $sync             # 立即同步并修复受管安装
-Get-ScheduledTask -TaskName EngineeringFlowSkillsSync | Get-ScheduledTaskInfo
-```
-
-多设备编辑时**只在本地 Git 克隆里改 skill**，提交并 push 到 `origin/main`；其他设备会在各自下一次计划任务运行时收到。不要直接改 `%USERPROFILE%\.dsh\skills`，那是会被覆盖和校验修复的部署副本。macOS / Linux 目前没有随仓库提供的自动任务安装脚本，可先手动执行 `git pull --ff-only` 并按对应系统方式安装。完整维护约定、退出码见 [`skill-library-sync`](skills/skill-library-sync/SKILL.md)。
-
-### 手动更新（Windows）
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\engineering-flow-skills\tools\sync-skills.ps1"
-```
-
-只想重新复制而不要自动同步逻辑时，仍可运行 `install-skills.ps1`；但该脚本不清理上游删除项，日常更新优先用 `tools\sync-skills.ps1`。
-
-### 手动 / 其他系统
-
-把 `skills/` 下的 22 个目录复制到 `~/.dsh/skills/`（Windows 即 `%USERPROFILE%\.dsh\skills\`）。
-只想让某个工程用：复制到 `<工程目录>/.dsh/skills/`。
-
-## 包含的 skill（22 个：21 个工程流程 + 1 个维护）
-
-| 阶段 | 命令 | 做什么 |
-|---|---|---|
-| SOP 总览 | `/sop-engineering-flow` | 五阶段 SOP 总览：阶段地图、术语、目录与产物契约（约定/索引，不是流程步骤） |
-| 需求 | `/request-dig` | 分轮问答，把需求问到收敛（含可验证性 / 可测试性线索）；粗问后按「工作组轮次」估规模，超 1 轮则按功能模块拆成多个小需求并输出拆分包 |
-| 需求 | `/request-explain` | 用自己的话复述理解，让用户校验 |
-| 需求 | `/request-to-spec` | 写 `REQUEST.md`（含 §9 验证与可测试性初步）+ `PROGRESS.md` 到 `sandbox/<会话>/` |
-| 需求 | `/request-handoff` | 决定是否测试；写 `HANDOFF.md` + 给测试准备 Agent 或实践 Agent 的提示词 |
-| 测试准备 | `/test-prepare` | 从 `REQUEST.md` 验收标准导出测试方法 / 用例 / 判据；准备工具台架；提可测试性需求 `TR-xx` → `TEST-PLAN.md`、`TEST-TOOLING.md` |
-| 实践 | `/practice-start` | 接手、核对、复述计划、开工 |
-| 实践 | `/practice-log` | 专家级实践日志：开发进度、隐藏风险、表层/根本问题、方案、验证思路、术语 → `PROBLEMS.md` |
-| 实践 | `/practice-change-request` | 需求要细化/要拍板时：带选项的变更申请，用户批准后更新 `REQUEST.md`（记 §8） |
-| 实践 | `/practice-verify` | 实践 Agent 自测：按验收标准验证、留证据、区分证据档位 |
-| 实践 | `/practice-handoff` | 按测试准备情况交接测试执行 Agent 或复核 Agent |
-| 测试执行 | `/test-start` | 测试执行接手：读 TEST-PLAN / TEST-TOOLING，核对构建与台架，初始化 `TEST-LOG.md` |
-| 测试执行 | `/test-on-target` | 在板闭环：烧录 → 激励 → SWD/JTAG/RTT/UART 回读 → 对判据 → 留证（兼顾 `R-xx` 验收） |
-| 测试执行 | `/test-regression` | 回归测试：对照基线确认原功能没有被改坏 |
-| 测试执行 | `/test-robustness` | 鲁棒性 / 稳定性：异常输入、边界、故障注入、长稳 |
-| 测试执行 | `/test-log` | 测试日志 + 缺陷单 `BUG-xx`（专家语言 + 术语） → `TEST-LOG.md` |
-| 测试执行 | `/test-report` | 测试报告与判定：覆盖矩阵、通过/失败/阻塞/未测、遗留风险 → `TEST-REPORT.md` |
-| 测试执行 | `/test-handoff` | 按结论分流：通过/有条件通过 → 复核；不通过 → 实践修复 |
-| 复核 | `/review-brief` | 只读 docs 生成项目简报（复核前读懂 / 沉淀后验读） |
-| 复核 | `/review-submit` | 需求完备性 + 覆盖复核 → `REVIEW.md` |
-| 复核 | `/review-to-docs` | 把确认后的功能变化与经验合并进 `docs/` |
-| 维护（非 SOP） | `/skill-library-sync` | 检查／同步 skill 库版本，诊断 Windows 自动更新任务；不参与五阶段流程 |
-
-## 工作流
-
-```
-需求阶段（同一个对话，需求 Agent）
-  /request-dig → /request-explain → /request-to-spec → /request-handoff
-                                                         │ 需要测试 → 复制提示词到新对话
-测试准备阶段（新对话，测试 Agent，实践前）               ▼
-  /test-prepare  →  TEST-PLAN.md + TEST-TOOLING.md
-                                                         │ 测试准备完成 → 复制提示词到新对话
-实践阶段（新对话，实践 Agent）                            ▼
-  /practice-start → 实践（/practice-log、/practice-change-request、/practice-verify）→ /practice-handoff
-                                                         │ 已准备测试 → 复制提示词到新对话
-测试执行阶段（新对话，测试 Agent，只测不改）              ▼
-  /test-start → /test-on-target / /test-regression / /test-robustness → /test-report → /test-handoff
-                                                         │ 通过/有条件通过 → 复制提示词到新对话
-复核阶段（新对话，复核 Agent）                            ▼
-  /review-brief（可选）→ /review-submit → 用户确认 → /review-to-docs
-```
-
-**大需求拆分时**（`request-dig` 规模门判定超过 1 个工作组轮次）：
-
-```
-/request-dig（粗问 → 规模评估 → 按功能模块拆）
-  → 拆分包（只在对话里：公共背景/约束 + 同批清单 + S-01..S-0n 小需求卡）
-  → 每片交独立 request agent（request 阶段可并行）
-      /request-dig（小需求模式）→ /request-explain → /request-to-spec → /request-handoff
-      → /test-prepare → /practice-start … /practice-handoff → /test-* → /review-submit → /review-to-docs
-  → 实践 / 测试 / 复核按依赖串行；每片复核 + 沉淀 docs 后再下一片
-```
-
-- **需求阶段**：先**收敛**（问完开放问题），确认**完备**，落盘成 `REQUEST.md`。
-- **规模门（工作组轮次）**：`request-dig` 粗问后先按「1 个工作组轮次」估规模（**不是人日**）；粗估输出「约 N 轮 + 规模画像」。超 1 轮按功能模块拆成小需求；高未知先尖峰；首片可超 1 轮但须用户明确接受。参考上限与细则见 `request-dig` / `sop-engineering-flow` §1.1。
-- **拆分不设总盘**：拆分包只在对话里（公共背景 / 约束 + 同批清单 + 每片 `S-xx` 小需求卡），不落盘、不建 ROADMAP / SPLIT；每片有独立 `REQUEST.md` / `PROGRESS.md`，在其头部记拆分来源 / 同批 / 前置依赖。
-- **需求阶段包含可验证性 / 可测试性问答**：`request-dig` 会把「每条验收怎么验、需要哪些观测 / 控制接口、现有台架 / 工具」问出来，`request-to-spec` 写进 `REQUEST.md` §9；它是测试准备的原料，完整测试计划仍由独立测试 Agent 的 `/test-prepare` 完成。
-- **测试准备（实践前）**：`test-prepare` 只依据 `REQUEST.md` 的验收标准（与 §9 线索）导出 `TEST-PLAN.md`（测试方法 / 用例 / 判据）与 `TEST-TOOLING.md`（测试台架 / 工具 / 自检）。**测试判据先于实现**，不按实现反推，避免削足适履（implementation-coupled tests）。发现需求缺少可观测性 / 测试接口 → 提**可测试性需求 `TR-xx`**，经用户批准写入 `REQUEST.md`，实践必须实现。
-- **实践阶段**：把 `REQUEST.md` 当**活文档**直接维护；实质修改记入 §8 变更记录；需要用户拍板的需求细化/变更走 `/practice-change-request`。
-- **是否测试在 `request-handoff` 决定**：有可运行产物/硬件就测（先测试准备 → 实践 → 测试执行）；纯文档/设计可跳过并写原因（实践 → 复核）。
-- **测试执行（实践后）**：测试 Agent **只测不改**；发现 `BUG-xx` → `/test-handoff` 给实践 Agent 修复 → 修复后 `/practice-handoff` 再交测试 → 复测。
-- **复核阶段**：验收**闭环**（需求 → 实现 → 验证可追溯），你同意结论后再由 `/review-to-docs` 合并进工程的 `docs/`。
-
-## 产物契约
-
-会话目录：`<工程目录>/sandbox/<YYYY-MM-DD>-<topic-slug>/`
-
-拆分后每个小需求独立一个会话目录（`S-xx`）；拆分批次本身不落盘（拆分包只在对话里）。
-
-| 文件 | 角色 |
+| 1.x | 2.0 |
 |---|---|
-| `REQUEST.md` | 需求文档（活文档，唯一需求来源） |
-| `PROGRESS.md` | 进度与需求覆盖（唯一进度来源） |
-| `PROBLEMS.md` | 实践日志：开发进度、隐藏风险、表层/根本问题、解决方案、验证思路、术语 |
-| `TEST-PLAN.md` | 测试计划与用例（`TC-xx`）、判据（oracle）、可测试性需求（`TR-xx`） |
-| `TEST-TOOLING.md` | 测试工具 / 台架 / 就绪检查 |
-| `testbed/` | 测试脚本 / 夹具 / 配置（可选目录） |
-| `TEST-LOG.md` | 测试运行记录 + 缺陷单（`BUG-xx`），专家语言 + 术语 |
-| `TEST-REPORT.md` | 测试报告：覆盖矩阵 + 测试结论（`通过` / `有条件通过` / `不通过` / `不适用`） |
-| `HANDOFF.md` | 当前交接单（需求→测试准备/实践、测试准备→实践、实践→测试执行/复核、测试执行→复核/实践修复） |
-| `REVIEW.md` | 复核报告 |
-| `evidence/` | 原始证据（命令输出、截图、日志、遥测等） |
+| 用户手工复制 HANDOFF 提示词、每阶段换新对话 | 主对话只有 Project Leader；Team Leader 与专业 Agent 由系统自动委派、通知和回传 |
+| 每片独立走完整串行链 | 片内门禁保留，不同 `S-xx`／不同工作包流水并行 |
+| 一个共享工作区 | 每工作包隔离功能分支＋worktree；有并行价值的切片才开短期子分支 |
+| 需求规模门只有单工作组视角 | Project Leader 做项目级粗切、估算、打包、负载均衡；Team Leader 二次细化并上报超载 |
+| 复核后直接改 docs | 独立复核只给文档候选；用户同意后文档整合 Agent 只在功能 worktree 落 docs-only 提交 |
+| 无明确 main 合并角色 | Project Leader 管集成队列；用户批准最终精确 SHA 后才可合入 |
 
-- 编号：`S-` 小需求 / 切片（拆分包）、`G-` 目标、`R-` 需求、`C-` 约束、`D-` 决策、`Q-` 未决问题/假设、`P-` 实践问题、`TR-` 可测试性需求、`TC-` 测试用例、`BUG-` 测试缺陷。`S-xx` 用于跨片引用；片内 `R-xx` 只在本片有效。编号给出后不复用、不改号。
-- 复核结论三档：`通过` / `有条件通过` / `驳回`；测试结论四档：`通过` / `有条件通过` / `不通过` / `不适用`。
-- 术语：过程用「收敛」；质量属性用「完备」；交付追溯用「闭环」；需求文档是「活文档（living document）」。
-- 在板闭环测试 = 激励 → 板端运行 → 通过 SWD / UART 等回读观测 → 对判据 → 结论 / 复测；「冒烟检查」只指浅层健康检查，不是鲁棒性测试。
-- 测试左移（shift-left）/ 测试先行（test-first）/ ATDD；测试判据（test oracle）来自 `REQUEST.md`；可测试性 = 可观测性 + 可控性；测试台架（test harness / test bench / DUT）。
+## 新增顶层入口
 
-## 使用提示
+- [`project-lead`](skills/project-lead/SKILL.md)：在项目根打开的新对话输入 `/project-lead`，把一批项目需求交给它。它是每项目唯一顶层负责人，分解工作包、启动 Team Leader 并管理全局。
+- [`team-lead`](skills/team-lead/SKILL.md)：通常由 Project Leader 作为 depth 1 子 Agent 启动；也可加载来了解职责。它负责一个工作包，自动调度其专业子 Agent。
+- [`sop-engineering-flow`](skills/sop-engineering-flow/SKILL.md)：2.0 共享契约总览；细则见 [`v2-coordination.md`](skills/sop-engineering-flow/references/v2-coordination.md) 与模板。
 
-- 第一次使用先输入 `/sop-engineering-flow` 看整体约定；之后按阶段用对应命令即可。
-- 所有 skill 的名称必须是小写字母 + 数字 + 连字符（kebab-case）。
-- 每次阶段交接：上一阶段输出一段可复制的提示词，你复制到新对话，新 Agent 会自动加载下一阶段的 skill。
-- 没有单独的“更新进度”命令：`PROGRESS.md` 由 `practice-start` / `practice-log` / `practice-verify` / `practice-handoff`（以及测试阶段的 skill）随做随更新。
-- `install-skills.ps1` 只安装 `skills/` 中已有的 skill，会覆盖同名项，不会删除目标目录里的旧项；需要自动修复、校验与清理上游删除项时使用 `tools\sync-skills.ps1`。
+原 `request-*`／`test-*`／`practice-*`／`review-*` 保留为**专业角色手册**；v2 中不再由用户逐条输入，由 Team Leader 按任务单让对应 Agent 加载。旧 `*-handoff` 人工复制流程已由 Team Leader 自动调度取代，只留报告模板参考。每个旧手册开头有 v2 角色覆盖说明。
+
+## 必须满足的 DSH 运行时
+
+在 **插件 → 子智能体**（Host `subagent` 设置）中：
+
+- `maxDepth = 2`：根 Project Leader → depth 1 Team Leader → depth 2 工作 Agent；工作 Agent 不能再嵌套；
+- `maxActiveSubagents` 默认 `8`：这是一棵 subagent 树（根不占）全部活跃／启动中／空闲驻留后代的共享名额，不是每个 Agent 或每个 Team Leader 各有 8 个。试点暂用 8；容量不足时由 Project Leader 排队或在用户决定后调高。
+- DSH 的 Team 模式在根会话开启（默认可配置为开启），Team 的持久化共享任务板属于同一棵树；文件看板和阶段产物仍是持久真源。
+
+本机 `~/.dsh/profiles/desktop/cordis.patch.yml` 已为本地试点设置 `maxDepth: 2`、`maxActiveSubagents: 8`、Team 默认开启。修改后新委派生效；实际嵌套委派已做探针验证。
+
+## 目录与真源
+
+```text
+<工程根>/
+  sandbox/_coordination/             # 项目级共享过程控制面：不随功能分支提交
+    PROJECT_BOARD.md                 # Project Leader 独占写
+    work-packages/WP-xx.md           # 对应 Team Leader 写
+    requests/ approvals/ locks/      # Project Leader
+  sandbox/<date>-WP-xx-<slug>/       # 阶段产物：REQUEST/TEST-PLAN/证据/REVIEW 等
+  <产品代码由各功能 worktree 管理>
+```
+
+- 正式需求、测试计划、测试记录、测试报告、复核仍分别是 `REQUEST.md`、`TEST-PLAN.md`、`TEST-LOG.md`、`TEST-REPORT.md`、`REVIEW.md` 唯一真源；看板只存索引、状态、估算、依赖、资源租约与批准记录。
+- 每个功能分支 `feat/WP-xx-<slug>` 由其 Team Leader 负责，worktree 在工程根外兄弟目录；并行写入的独立切片用短期 `slice/WP-xx/S-yy-<slug>` 分支／worktree，完成后先合回功能分支。
+- 共享代码、构建目录、硬件板卡／烧录器／台架、共享 docs 与用户决策用看板登记／资源租约协调；硬件独占。任何角色不 `reset --hard`、不重写历史、不擅自 push。
+- 最终候选冻结为精确 SHA，独立测试／复核与用户批准都针对它；合入前若 SHA 变化或 `main` 前进产生新整合，批准失效重来。只有 Project Leader 能合入 `main`，且只执行用户已明确批准的提交。
+
+## 本机本地试用 v1 → v2
+
+```powershell
+# 本机当前工作树已在 sop-v2；安装前归档 v1 skill 副本（实施脚本/命令见 sandbox 记录）
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\engineering-flow-skills\install-skills.ps1"
+```
+
+v2 试用期间旧 `EngineeringFlowSkillsSync` 任务暂停，避免它按 v1 的 `main` 自动覆盖；v2 仅本地，不 push。恢复 v1：切回 `main`（4757caa）并重新运行安装脚本／恢复归档。
+
+## 当前包含的 skill
+
+- **编排**：`project-lead`、`team-lead`、`sop-engineering-flow`
+- **需求**：`request-dig`、`request-explain`、`request-to-spec`（`request-handoff` 保留模板）
+- **测试设计**：`test-prepare`
+- **实践**：`practice-start`、`practice-log`、`practice-change-request`、`practice-verify`（`practice-handoff` 保留模板）
+- **独立测试执行**：`test-start`、`test-on-target`、`test-regression`、`test-robustness`、`test-log`、`test-report`（`test-handoff` 保留模板）
+- **独立复核与沉淀**：`review-brief`、`review-submit`、`review-to-docs`
+- **库维护**：`skill-library-sync`（本地实验期间不要用它把 main 的 v1 自动覆盖 v2）
+
+> 本仓库只包含 Markdown 指令与 PowerShell 工具脚本，不含密钥或隐私数据。2.0 为本地实验版本，阶段产物与命名仍可在真实试点后迭代。

@@ -8,6 +8,9 @@ metadata:
   step: 0
 ---
 
+> **v2 角色手册**：由 Team Leader 指派的独立复核 Agent 可选加载，用于只读理解项目 docs；不替代 review-submit。
+
+
 # review-brief — 通过 docs 快速理解项目
 
 用途：让一个没参与过项目的 Agent（或新人）只读 `docs/`（以及 `README.md`、`AGENTS.md`）就快速抓住：**做什么、现在到哪了、关键约束、去哪找细节、哪些说法可能过期**。只读，不改文件。

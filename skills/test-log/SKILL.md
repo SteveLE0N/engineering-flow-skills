@@ -8,6 +8,9 @@ metadata:
   step: 5
 ---
 
+> **v2 角色手册**：独立测试执行 Agent 写运行记录／BUG 到 Team Leader 指定的阶段目录并回报；不自行修代码，不手工转交用户。
+
+
 # test-log — 测试日志与缺陷单
 
 把测试运行结果和缺陷写进 `sandbox/<conv>/TEST-LOG.md`。测试 Agent **只测不改**：这里只记录，不修代码 / 固件。

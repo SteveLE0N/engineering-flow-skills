@@ -8,6 +8,9 @@ metadata:
   step: 2
 ---
 
+> **v2 角色手册**：本方法由负责该工作的实践 Agent 加载，写入 Team Leader 指定的阶段目录 `PROBLEMS.md` 并回报 Team Leader；不要求用户手工发命令。
+
+
 # practice-log — 实践日志（专家级问题分析）
 
 把实践过程中真实发生的问题、隐藏风险、根因、解决方案、验证思路与专业术语，沉淀到 `PROBLEMS.md`。这份原始记录是 `/review-to-docs` 提炼长期经验的原料，也是你复盘和学习术语的素材。

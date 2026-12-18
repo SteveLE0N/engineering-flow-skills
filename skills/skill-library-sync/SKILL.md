@@ -8,6 +8,8 @@ metadata:
 
 # skill-library-sync — skill 库版本检查与同步维护
 
+> **2.0 本地实验分支警告**：当前仓库是未推送的 `sop-v2` 分支。旧 `EngineeringFlowSkillsSync` 只跟随 `main`（v1），试点期间必须保持暂停；不要在 `sop-v2` 上运行它会自动切回 v1 的更新流程。v2 试点稳定并合并远端后，再更新本 skill 的分支与安装策略。
+
 本 skill 不属于工程五阶段流程。它维护的是 **`SteveLE0N/engineering-flow-skills` 这个 skill 库本身**：仓库版本、已安装副本、自动同步任务及故障诊断。
 
 ## 三个位置，各司其职
