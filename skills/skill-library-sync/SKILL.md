@@ -54,7 +54,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\engineerin
 [同步脚本](../../tools/sync-skills.ps1)会按顺序：
 
 1. 确认是正确的仓库、`main` 分支、工作区干净；
-2. `git fetch origin main`；落后时只允许 `merge --ff-only`，不制造合并提交、不覆盖分叉；
+2. `git fetch origin main`，临时失败默认最多重试 3 次；落后时只允许 `merge --ff-only`，不制造合并提交、不覆盖分叉；
 3. 调用仓库的 [install-skills.ps1](../../install-skills.ps1)更新受管 skill；
 4. 用 SHA-256 校验已安装副本与仓库一致；
 5. 根据状态清单删除**上游已删除或改名、且原本由本库管理**的旧 skill；不碰其他来源的 skill；
@@ -71,7 +71,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\engineerin
 | `2` | 工作区有未提交/未跟踪改动，已跳过 | 在编辑设备提交并 push，或手动决定如何处置；不要自动 reset |
 | `3` | 本地领先远端，已跳过 | 先 push；或确认是否本机未推送提交 |
 | `4` | 本地与远端分叉 | 人工合并，不能自动解决 |
-| `5` | `git fetch` / fast-forward 失败 | 检查网络、远端、Git 配置；旧安装保持不动 |
+| `5` | `git fetch` 重试后仍失败，或 fast-forward 失败 | 检查网络、远端、Git 配置；fetch 全失败时仍会用现有本地克隆校验／修复受管安装，但不会假装远端已确认，下轮会重试 |
 | `6` | 安装、校验或状态文件失败 | 看日志与状态文件；不要删除未受管 skill |
 | `7` | 不是预期仓库、分支或远端 | 核对克隆路径与 `origin`，不要绕过 |
 | `8` | 另一个同步正在运行 | 稍后重试；不要并发覆盖 |

@@ -33,6 +33,7 @@ Start-ScheduledTask -TaskName EngineeringFlowSkillsSync
 计划任务 `EngineeringFlowSkillsSync` 在**用户登录时及之后每 30 分钟**调用仓库里的 `tools\sync-skills.ps1`，只在当前用户登录期间运行。它只在工作区干净且本地落后 `origin/main` 时 fast-forward，再校验并安装：
 
 - 不覆盖未提交／未跟踪改动，不自动合并分叉，不 `reset --hard`、不强推；遇到这些情况会跳过并以非零退出码记录。
+- `git fetch` 临时失败时默认最多尝试 3 次；仍连不上远端时只用现有本地克隆做校验／修复，并以退出码 5 标明“远端新鲜度未确认”，下轮继续尝试。
 - 安装后逐文件校验 SHA-256；受管安装缺失或被改动会自动修复，上游已删除／改名的受管 skill 会按状态清单清理，其他来源的 skill 不动。
 - 日志：`%USERPROFILE%\.dsh\logs\engineering-flow-skills-sync.log`；状态清单：`%USERPROFILE%\.dsh\engineering-flow-skills.state.json`。
 - 固定启动器在 `%USERPROFILE%\.dsh\bin\engineering-flow-skills-sync.ps1`，只调用仓库**最新版**同步脚本；以后同步逻辑本身的改进也会随 push 下发到各设备的下一轮检查。

@@ -30,6 +30,10 @@ param(
     [string]$Remote = 'origin',
     [string]$Branch = 'main',
     [string]$ExpectedRepositoryUrl = 'https://github.com/SteveLE0N/engineering-flow-skills.git',
+    [ValidateRange(1, 10)]
+    [int]$FetchAttempts = 3,
+    [ValidateRange(0, 300)]
+    [int]$FetchRetryDelaySeconds = 5,
     [switch]$CheckOnly,
     [switch]$ForceInstall
 )
@@ -335,80 +339,109 @@ function Invoke-SyncMain {
         return 2
     }
 
-    $fetchResult = Invoke-Git -Arguments @('fetch', '--prune', $Remote, $Branch)
-    if ($fetchResult.ExitCode -ne 0) {
-        Write-SyncLog ERROR ("git fetch failed (exit {0}): {1}" -f $fetchResult.ExitCode, $fetchResult.Output)
-        return 5
-    }
-
     $headResult = Invoke-Git -Arguments @('rev-parse', '--verify', 'HEAD')
-    $remoteResult = Invoke-Git -Arguments @('rev-parse', '--verify', ("{0}/{1}" -f $Remote, $Branch))
-    if (($headResult.ExitCode -ne 0) -or ($remoteResult.ExitCode -ne 0)) {
-        throw 'Could not resolve local or remote commit.'
+    if ($headResult.ExitCode -ne 0) {
+        throw 'Could not resolve local HEAD commit.'
     }
     $head = $headResult.Output.Trim()
-    $remoteSha = $remoteResult.Output.Trim()
-    if (($head -notmatch '^[0-9a-f]{40}$') -or ($remoteSha -notmatch '^[0-9a-f]{40}$')) {
-        throw "Unexpected commit id: local=$head remote=$remoteSha"
+    if ($head -notmatch '^[0-9a-f]{40}$') {
+        throw "Unexpected local commit id: $head"
     }
 
-    $relation = 'equal'
-    $behindCount = '0'
-    if ($head -ne $remoteSha) {
-        $ancestor = Invoke-Git -Arguments @('merge-base', '--is-ancestor', $head, $remoteSha)
-        if ($ancestor.ExitCode -eq 0) {
-            $relation = 'behind'
-            $countResult = Invoke-Git -Arguments @('rev-list', '--count', ("{0}..{1}" -f $head, $remoteSha))
-            if ($countResult.ExitCode -eq 0) {
-                $behindCount = $countResult.Output.Trim()
-            }
-        } elseif ($ancestor.ExitCode -eq 1) {
-            $reverse = Invoke-Git -Arguments @('merge-base', '--is-ancestor', $remoteSha, $head)
-            if ($reverse.ExitCode -eq 0) {
-                $relation = 'ahead'
-            } elseif ($reverse.ExitCode -eq 1) {
-                $relation = 'diverged'
-            } else {
-                throw "git merge-base failed: $($reverse.Output)"
+    $fetchSucceeded = $false
+    for ($attempt = 1; $attempt -le $FetchAttempts; $attempt++) {
+        $fetchResult = Invoke-Git -Arguments @('fetch', '--prune', $Remote, $Branch)
+        if ($fetchResult.ExitCode -eq 0) {
+            $fetchSucceeded = $true
+            break
+        }
+        $shortOutput = ($fetchResult.Output -replace "`r?`n", ' | ')
+        if ($attempt -lt $FetchAttempts) {
+            $delaySeconds = $FetchRetryDelaySeconds * $attempt
+            Write-SyncLog WARN ("git fetch failed (attempt {0}/{1}, exit {2}): {3}; retrying in {4}s." -f $attempt, $FetchAttempts, $fetchResult.ExitCode, $shortOutput, $delaySeconds)
+            if ($delaySeconds -gt 0) {
+                Start-Sleep -Seconds $delaySeconds
             }
         } else {
-            throw "git merge-base failed: $($ancestor.Output)"
+            Write-SyncLog ERROR ("git fetch failed after {0} attempt(s) (exit {1}): {2}" -f $FetchAttempts, $fetchResult.ExitCode, $shortOutput)
         }
     }
 
-    if ($relation -eq 'ahead') {
-        Write-SyncLog WARN ("LOCAL_AHEAD local={0} remote={1}. Push local commits from the editing device first; nothing was changed." -f $head, $remoteSha)
-        return 3
-    }
-    if ($relation -eq 'diverged') {
-        Write-SyncLog ERROR ("DIVERGED local={0} remote={1}. Manual merge/rebase required; auto-sync will not overwrite either side." -f $head, $remoteSha)
-        return 4
-    }
-    if ($relation -eq 'behind') {
-        Write-SyncLog INFO ("Update available: local={0} remote={1} behind={2}" -f $head, $remoteSha, $behindCount)
-    } else {
-        Write-SyncLog INFO ("Repositories already at same commit: {0}" -f $head)
-    }
-
-    if ($CheckOnly) {
-        Write-SyncLog INFO ("CHECK_OK relation={0} local={1} remote={2} behind={3}" -f $relation, $head, $remoteSha, $behindCount)
-        return 0
-    }
-
+    $relation = 'offline'
+    $behindCount = '0'
     $repoUpdated = $false
-    if ($relation -eq 'behind') {
-        $mergeResult = Invoke-Git -Arguments @('merge', '--ff-only', $remoteSha)
-        if ($mergeResult.ExitCode -ne 0) {
-            Write-SyncLog ERROR ("Fast-forward update failed (exit {0}): {1}" -f $mergeResult.ExitCode, $mergeResult.Output)
+    if (-not $fetchSucceeded) {
+        if ($CheckOnly) {
+            Write-SyncLog ERROR 'CHECK_FAILED: remote cannot be reached; local and installed state were not changed.'
             return 5
         }
-        $headAfter = (Invoke-Git -Arguments @('rev-parse', '--verify', 'HEAD')).Output.Trim()
-        if ($headAfter -ne $remoteSha) {
-            throw "Fast-forward ended at unexpected commit: $headAfter"
+        Write-SyncLog WARN ("FETCH_UNAVAILABLE: continuing with existing local clone at {0} for local verification/repair only; remote freshness is not confirmed." -f $head)
+    } else {
+        $remoteResult = Invoke-Git -Arguments @('rev-parse', '--verify', ("{0}/{1}" -f $Remote, $Branch))
+        if ($remoteResult.ExitCode -ne 0) {
+            throw 'Could not resolve remote tracking commit after fetch.'
         }
-        $head = $headAfter
-        $repoUpdated = $true
-        Write-SyncLog INFO "Repository fast-forwarded to $head"
+        $remoteSha = $remoteResult.Output.Trim()
+        if ($remoteSha -notmatch '^[0-9a-f]{40}$') {
+            throw "Unexpected remote commit id: $remoteSha"
+        }
+
+        $relation = 'equal'
+        if ($head -ne $remoteSha) {
+            $ancestor = Invoke-Git -Arguments @('merge-base', '--is-ancestor', $head, $remoteSha)
+            if ($ancestor.ExitCode -eq 0) {
+                $relation = 'behind'
+                $countResult = Invoke-Git -Arguments @('rev-list', '--count', ("{0}..{1}" -f $head, $remoteSha))
+                if ($countResult.ExitCode -eq 0) {
+                    $behindCount = $countResult.Output.Trim()
+                }
+            } elseif ($ancestor.ExitCode -eq 1) {
+                $reverse = Invoke-Git -Arguments @('merge-base', '--is-ancestor', $remoteSha, $head)
+                if ($reverse.ExitCode -eq 0) {
+                    $relation = 'ahead'
+                } elseif ($reverse.ExitCode -eq 1) {
+                    $relation = 'diverged'
+                } else {
+                    throw "git merge-base failed: $($reverse.Output)"
+                }
+            } else {
+                throw "git merge-base failed: $($ancestor.Output)"
+            }
+        }
+
+        if ($relation -eq 'ahead') {
+            Write-SyncLog WARN ("LOCAL_AHEAD local={0} remote={1}. Push local commits from the editing device first; nothing was changed." -f $head, $remoteSha)
+            return 3
+        }
+        if ($relation -eq 'diverged') {
+            Write-SyncLog ERROR ("DIVERGED local={0} remote={1}. Manual merge/rebase required; auto-sync will not overwrite either side." -f $head, $remoteSha)
+            return 4
+        }
+        if ($relation -eq 'behind') {
+            Write-SyncLog INFO ("Update available: local={0} remote={1} behind={2}" -f $head, $remoteSha, $behindCount)
+        } else {
+            Write-SyncLog INFO ("Repositories already at same commit: {0}" -f $head)
+        }
+
+        if ($CheckOnly) {
+            Write-SyncLog INFO ("CHECK_OK relation={0} local={1} remote={2} behind={3}" -f $relation, $head, $remoteSha, $behindCount)
+            return 0
+        }
+
+        if ($relation -eq 'behind') {
+            $mergeResult = Invoke-Git -Arguments @('merge', '--ff-only', $remoteSha)
+            if ($mergeResult.ExitCode -ne 0) {
+                Write-SyncLog ERROR ("Fast-forward update failed (exit {0}): {1}" -f $mergeResult.ExitCode, $mergeResult.Output)
+                return 5
+            }
+            $headAfter = (Invoke-Git -Arguments @('rev-parse', '--verify', 'HEAD')).Output.Trim()
+            if ($headAfter -ne $remoteSha) {
+                throw "Fast-forward ended at unexpected commit: $headAfter"
+            }
+            $head = $headAfter
+            $repoUpdated = $true
+            Write-SyncLog INFO "Repository fast-forwarded to $head"
+        }
     }
 
     $expected = @(Get-ExpectedSkills)
@@ -464,6 +497,10 @@ function Invoke-SyncMain {
         Write-SyncLog INFO ("Installed skills already match HEAD ({0}); no deployment needed." -f $expected.Count)
     }
 
+    if (-not $fetchSucceeded) {
+        Write-SyncLog ERROR ("SYNC_OFFLINE deployed={0} commit={1} managed={2}; local clone is consistent but remote freshness is unconfirmed." -f $deployed, $head, $expected.Count)
+        return 5
+    }
     Write-SyncLog INFO ("SYNC_OK repoUpdated={0} deployed={1} commit={2} managed={3}" -f $repoUpdated, $deployed, $head, $expected.Count)
     return 0
 }
