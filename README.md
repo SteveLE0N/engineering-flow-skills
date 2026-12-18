@@ -1,6 +1,6 @@
-# engineering-flow-skills — 工程流程 2.0（本地实验）
+# engineering-flow-skills v2 (experimental)
 
-> **分支说明**：本目录当前为本地 `sop-v2` 实验分支，基于 v1 的 `main@4757caa`。2.0 尚未验证完成，**不要 push 到远端**；`main`／`origin/main` 仍是已验证的 1.x。确认 2.0 能稳定、高效地并行交付后再讨论推送。
+> **实验归档分支**：本分支为 `v2-experimental`，基于稳定版 `main@4757caa`，保留工程流程 2.0 的设计、skill 与一次真实项目试点后的复盘。它**不是默认分支，不推荐直接用于日常交付**。远端 `main` 仍是稳定版 1.x；只有明确研究或重新验证这套思路时再切换到本分支。请看试验结果与成本记录：[`docs/experiments/2026-12-18-v2-local-trial.md`](docs/experiments/2026-12-18-v2-local-trial.md)。
 
 1.x 是一套给 **DeepSeek Harness（DSH）** 的单工作组流程：需求 → 测试准备 → 实践 → 测试执行 → 复核。它质量门完整，但需要用户人工复制 handoff、逐阶段换对话，跨功能／跨切片几乎全部串行。
 
@@ -82,14 +82,14 @@
 - 最终候选冻结为精确 SHA，独立测试／复核与用户批准都针对它；合入前若 SHA 变化或 `main` 前进产生新整合，批准失效重来。只有 Project Leader 能合入 `main`，且只执行用户已明确批准的提交。
 - 换届不是简单清空上下文：旧负责人写交接、排空旧树并标 `retired`；新顶层会话是新根／新名额池，不能直接控制旧 Team，须核验交接后用新 Team Leader 从产物接手。任何时刻同一项目只有一个 `active` Project Leader。
 
-## 本机本地试用 v1 → v2
+## 历史记录：当时的本机本地试用方式
 
 ```powershell
-# 本机当前工作树已在 sop-v2；安装前归档 v1 skill 副本（实施脚本/命令见 sandbox 记录）
+# 仅在隔离研究环境或重新试点时使用；先备份当前已安装的稳定版 skill
 powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\engineering-flow-skills\install-skills.ps1"
 ```
 
-v2 试用期间旧 `EngineeringFlowSkillsSync` 任务暂停，避免它按 v1 的 `main` 自动覆盖；v2 仅本地，不 push。恢复 v1：切回 `main`（4757caa）并重新运行安装脚本／恢复归档。
+v2 试用期间旧 `EngineeringFlowSkillsSync` 任务暂停，避免它按 v1 的 `main` 自动覆盖。试点结束后，本机已切回 `main`（4757caa）、恢复 v1 的 22 个 skill、撤销实验用 DSH 配置并恢复自动任务；本分支仅归档供研究参考。
 
 ## 当前包含的 skill
 

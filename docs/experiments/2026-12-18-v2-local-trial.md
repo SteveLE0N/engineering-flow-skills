@@ -1,8 +1,8 @@
 # 工程流程 2.0 本地试点复盘（2026-12-18）
 
 - **状态**：已归档，停止作为日常项目开发流程。
-- **归档版本**：本地 `sop-v2` 实验，`VERSION=2.0.0-local.3`，归档提交 `2acc778` 的本段记录提交之后打标签。
-- **范围**：本地实验分支；从未推送到远端。稳定基线 `main`／`origin/main` 仍为 `4757caa`（v1，含 21 个流程 skill＋`skill-library-sync`）。
+- **归档版本**：`VERSION=2.0.0-local.3`，功能实现完成于 `2acc778` 及后续文档提交；对外发布为实验分支 `v2-experimental`，供研究参考。
+- **范围**：实验分支与稳定基线隔离；发布后远端默认 `main` 仍为 `4757caa`（v1，含 21 个流程 skill＋`skill-library-sync`），不把 v2 设为默认。
 - **试点项目**：RoboHand16DOFN6（`C:\Users\37914\Desktop\ST Projects\1 SIS\260206 Robotic Hand D16G5SP932\3.Software\RoboHand16DOFN6`）；实验产物仍保留在该项目 `sandbox\_coordination\`、`sandbox\...` 与相关 worktree 中，不随 skill 归档删除。
 - **现场信息**：Project Leader 顶层对话、Team Leaders／测试设计等子 Agent 可见；旧实验看板、工作包和阶段产物已落盘。归档前本机为试用已安装 26 个 v2 skill。
 
@@ -38,7 +38,7 @@
 
 ## 保留的 v2 参考资产
 
-- 本地 Git 分支 `sop-v2` 与归档标签（见标签说明）；完整提交历史 `bc3bc8b`→`a3c4a84`→`2acc778` 及本复盘提交。
+- Git 实验分支 `v2-experimental` 与归档标签（见标签说明）；完整提交历史 `bc3bc8b`→`a3c4a84`→`2acc778` 及复盘／发布说明提交。
 - v2 skill：`project-lead`、`team-lead`、`project-lead-retire`、`project-lead-hire`、改写后的 `sop-engineering-flow` 与协作参考／模板；其余角色手册是 v1 内容加 v2 覆盖提示。
 - 运行中的真实产物位于上述试点项目 `sandbox\_coordination\`；不要把它们当作 v1 的正式真源。
 
