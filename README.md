@@ -2,7 +2,7 @@
 
 一套给 **DeepSeek Harness（DSH）** 使用的工程五阶段 SOP（标准作业程序）skill：**需求 → 测试准备 → 实践 → 测试执行 → 复核**。
 
-把“跟 Agent 聊需求 → 先定测试方法/工具 → 换新对话实践 → 换新对话执行测试 → 换新对话复核 → 沉淀进 docs”的过程，固化为 21 个可复用的 skill，并可跨设备安装使用。
+把“跟 Agent 聊需求 → 先定测试方法/工具 → 换新对话实践 → 换新对话执行测试 → 换新对话复核 → 沉淀进 docs”的过程，固化为 21 个可复用的 skill，并额外提供 1 个 skill 库同步维护 skill，可跨设备安装使用。
 
 > 本仓库只包含 Markdown 指令与 PowerShell 安装脚本，不含任何密钥或隐私数据。
 
@@ -19,20 +19,49 @@ powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\engineering-flow-skil
 
 在 DSH 里输入 `/` 即可看到这些命令（已打开的会话若菜单没有立即刷新，刷新页面或新开会话即可）。
 
-### 更新
+### 自动更新与多设备同步（Windows）
+
+每台设备首次接入时做一次引导：克隆仓库、安装 skill、注册当前用户的计划任务。
 
 ```powershell
-cd "$env:USERPROFILE\engineering-flow-skills"
-git pull
-powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
+git clone https://github.com/SteveLE0N/engineering-flow-skills.git "$env:USERPROFILE\engineering-flow-skills"
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\engineering-flow-skills\install-skills.ps1"
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\engineering-flow-skills\tools\install-sync-task.ps1"
+Start-ScheduledTask -TaskName EngineeringFlowSkillsSync
 ```
+
+计划任务 `EngineeringFlowSkillsSync` 在**用户登录时及之后每 30 分钟**调用仓库里的 `tools\sync-skills.ps1`，只在当前用户登录期间运行。它只在工作区干净且本地落后 `origin/main` 时 fast-forward，再校验并安装：
+
+- 不覆盖未提交／未跟踪改动，不自动合并分叉，不 `reset --hard`、不强推；遇到这些情况会跳过并以非零退出码记录。
+- 安装后逐文件校验 SHA-256；受管安装缺失或被改动会自动修复，上游已删除／改名的受管 skill 会按状态清单清理，其他来源的 skill 不动。
+- 日志：`%USERPROFILE%\.dsh\logs\engineering-flow-skills-sync.log`；状态清单：`%USERPROFILE%\.dsh\engineering-flow-skills.state.json`。
+- 固定启动器在 `%USERPROFILE%\.dsh\bin\engineering-flow-skills-sync.ps1`，只调用仓库**最新版**同步脚本；以后同步逻辑本身的改进也会随 push 下发到各设备的下一轮检查。
+
+要改检查频率：在上述 `install-sync-task.ps1` 命令加 `-IntervalMinutes 60`；已有同名任务时要更新它，再加 `-Force`。手动立即检查或同步：
+
+```powershell
+$sync = "$env:USERPROFILE\engineering-flow-skills\tools\sync-skills.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File $sync -CheckOnly  # 只检查，不 pull、不安装
+powershell -NoProfile -ExecutionPolicy Bypass -File $sync             # 立即同步并修复受管安装
+Get-ScheduledTask -TaskName EngineeringFlowSkillsSync | Get-ScheduledTaskInfo
+```
+
+多设备编辑时**只在本地 Git 克隆里改 skill**，提交并 push 到 `origin/main`；其他设备会在各自下一次计划任务运行时收到。不要直接改 `%USERPROFILE%\.dsh\skills`，那是会被覆盖和校验修复的部署副本。macOS / Linux 目前没有随仓库提供的自动任务安装脚本，可先手动执行 `git pull --ff-only` 并按对应系统方式安装。完整维护约定、退出码见 [`skill-library-sync`](skills/skill-library-sync/SKILL.md)。
+
+### 手动更新（Windows）
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\engineering-flow-skills\tools\sync-skills.ps1"
+```
+
+只想重新复制而不要自动同步逻辑时，仍可运行 `install-skills.ps1`；但该脚本不清理上游删除项，日常更新优先用 `tools\sync-skills.ps1`。
 
 ### 手动 / 其他系统
 
-把 `skills/` 下的 21 个目录复制到 `~/.dsh/skills/`（Windows 即 `%USERPROFILE%\.dsh\skills\`）。
+把 `skills/` 下的 22 个目录复制到 `~/.dsh/skills/`（Windows 即 `%USERPROFILE%\.dsh\skills\`）。
 只想让某个工程用：复制到 `<工程目录>/.dsh/skills/`。
 
-## 包含的 skill（21 个）
+## 包含的 skill（22 个：21 个工程流程 + 1 个维护）
 
 | 阶段 | 命令 | 做什么 |
 |---|---|---|
@@ -57,6 +86,7 @@ powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
 | 复核 | `/review-brief` | 只读 docs 生成项目简报（复核前读懂 / 沉淀后验读） |
 | 复核 | `/review-submit` | 需求完备性 + 覆盖复核 → `REVIEW.md` |
 | 复核 | `/review-to-docs` | 把确认后的功能变化与经验合并进 `docs/` |
+| 维护（非 SOP） | `/skill-library-sync` | 检查／同步 skill 库版本，诊断 Windows 自动更新任务；不参与五阶段流程 |
 
 ## 工作流
 
@@ -130,4 +160,4 @@ powershell -ExecutionPolicy Bypass -File .\install-skills.ps1
 - 所有 skill 的名称必须是小写字母 + 数字 + 连字符（kebab-case）。
 - 每次阶段交接：上一阶段输出一段可复制的提示词，你复制到新对话，新 Agent 会自动加载下一阶段的 skill。
 - 没有单独的“更新进度”命令：`PROGRESS.md` 由 `practice-start` / `practice-log` / `practice-verify` / `practice-handoff`（以及测试阶段的 skill）随做随更新。
-- `install-skills.ps1` 只安装 `skills/` 中已有的 skill，会覆盖同名项，不会删除目标目录里的旧项。
+- `install-skills.ps1` 只安装 `skills/` 中已有的 skill，会覆盖同名项，不会删除目标目录里的旧项；需要自动修复、校验与清理上游删除项时使用 `tools\sync-skills.ps1`。
