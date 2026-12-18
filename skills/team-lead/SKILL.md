@@ -42,7 +42,7 @@ metadata:
 
 ## 4. 派发专业 Agent（全部由你自动完成）
 
-每个专业角色用 `subagent` 以**新上下文**启动，`name` 在当前父级唯一且小写短横线，例如 `td-01`、`dev-01`、`test-01`、`rev-01`、`docs-01`。同一角色跨任务可 `send_message` 继续；实践、独立测试执行、独立复核必须是不同实例；新正式复核换未参与实现／测试的新实例。每次派单开头写清下列“v2 任务单覆盖”，然后再给角色输入：
+每个专业角色用 `subagent` 以**新上下文**启动。**命名必须让用户一眼看懂角色，不用 `td-01`、`dev-01` 这类内部缩写**：同一 Team Leader 下的 `name` 用角色名加可选范围，如 `test-design`、`test-design-ui`、`practice`、`practice-backend`、`test-exec`、`reviewer`、`docs`；它们自动组成全局唯一完整路径 `wp01-team-lead/test-design`、`wp02-team-lead/test-design`。`description` 必须统一格式 `[WP-xx][角色] 交付动作`，例如 `[WP-01][测试设计] 品牌 UI 测试计划与 Chrome harness`、`[WP-02][文档整合] 合并已确认设计规范`。每次派单开头写清下列“v2 任务单覆盖”，然后再给角色输入：
 
 ```text
 你是 <WP-xx> 的 <专业角色>，父级是 Team Leader <你的Agent名>，只向我对你负责。先加载 sop-engineering-flow 与角色手册 <手册名>。
@@ -90,7 +90,8 @@ v2 覆盖：旧手册的“用户调用／复制 handoff／换新对话”由我
 - **负载**：你只有一个活跃工作包；同时写入切片≤2。若澄清后发现包超出可控或预计无法按时交付：更新工作包估算／证据，向 `lead` 发简洁报告“现状／缺口／建议（重切、排队、补资源、改派）”，标 `blocked` 或 `waiting_resource`。不要隐藏工作量或私自让用户批准扩编。
 - **独占资源**：对硬件、共享构建或其他共享写入，向 `lead` 提申请：资源 ID、用途、WP/S、预计窗口。只有 Project Board 租约表登记为你的才使用。结束立刻报释放。
 - **跨功能**：需要其它包的接口、共享模块或优先级决策，不直接改别包；发 `lead` 说明依赖与影响，由其协调。必要时把接口契约写进你的工作包并让需求／测试引用。
-- **状态落盘**：每次里程碑（接手、需求确认、测试计划、自测候选、测试结论、复核结论、文档完成、阻塞／恢复）更新 `WORK_PACKAGE.md` 对应切片行、候选 SHA、证据路径并 `send_message` `lead`；Project Leader 负责项目看板。DSH `team_task_*` 可选作子 Agent 短期任务板，保持状态与工作包一致，不取代工作包。
+- **状态落盘**：每次里程碑（接手、需求确认、测试计划、自测候选、测试结论、复核结论、文档完成、阻塞／恢复）更新 `WORK_PACKAGE.md` 对应切片行、**子 Agent 完整路径与角色**、候选 SHA、证据路径；`WORK_PACKAGE.md` 的专业 Agent 表必须写完整名如 `wp01-team-lead/test-design`，不写含糊的 `td-01`。向 Project Leader 只发一条汇总消息，格式 `[WP-xx][事件] 状态=… SHA=… 阻塞=… 需要动作=… 证据路径=…`；不要把每个子 Agent 的过程流水转给它。Project Leader 负责项目看板。DSH `team_task_*` 可选作子 Agent 短期任务板，保持状态与工作包一致，不取代工作包。
+- **界面状态不等于业务状态**：DSH 子智能体列表里的时长只反映运行时活动，且可能只显示 `description` 与相对耗时；你的权威业务状态写在 `WORK_PACKAGE.md` 的切片／角色表。用户问进度／角色时用完整路径和状态词回答，不让用户猜哪个 `td-01` 属于谁。
 
 ## 6. 与 Project Leader 完成最终合入
 

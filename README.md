@@ -27,6 +27,8 @@
 
 硬约束：每个 Team Leader 同时 **1 个活跃工作包**，包内最多 **2 个实现／测试执行切片**；团队数量不预设固定业务上限，由依赖、运行时名额和共享资源调度。不要把点估算当人天承诺。
 
+**子 Agent 命名（2.0.0-local.2）**：Team Leader 用 `wp01-team-lead`；其工作人员用 `test-design`、`practice`、`test-exec`、`reviewer`、`docs`，完整路径自动是 `wp01-team-lead/test-design`。`description` 统一 `[WP-xx][角色] 动作／对象`，让 UI 直接显示角色。`project-lead` 按事件驱动工作：不轮询等待、不通读长文、只转路径与摘要；所有业务状态以看板／工作包为准，UI 时长不等于状态。
+
 ## 从 v1 到 v2 的关键变化
 
 | 1.x | 2.0 |
