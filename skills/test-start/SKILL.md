@@ -13,6 +13,8 @@ metadata:
 前置：`TEST-PLAN.md` 与 `TEST-TOOLING.md` 已在**测试准备**阶段完成；收到「实践 → 测试执行」交接。你是测试 Agent，**只测不改**：不改实现代码 / 固件 / 需求文档 / `docs/`。
 
 > 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+>
+> **需求包模式（若适用）**：`<conv>` 在需求包内是 `<需求包>/S-xx-<slug>/`。读 `../PROGRAM.md`（全局约束 / 跨片边界 / 索引）与本片 `SLICE.md`；只测本片范围，索引状态以本片 `PROGRESS.md` 为准。
 
 ## 做
 
@@ -23,6 +25,7 @@ metadata:
    - `sandbox/<conv>/TEST-PLAN.md`（测试准备产出的方法 / 用例 / 判据 / `TR-xx`）
    - `sandbox/<conv>/TEST-TOOLING.md`（台架 / 工具 / 就绪检查）
    - `sandbox/<conv>/PROGRESS.md`、`PROBLEMS.md`
+   - 若来自需求包：`../PROGRAM.md` 与本片 `SLICE.md`
    - 已有 `TEST-LOG.md` / `TEST-REPORT.md`（若存在 → 你在做**复测**）
    - 工程 `AGENTS.md`、`README.md`、`docs/`（安全红线、测试规范）、实际代码 / 产物 / 固件
 3. **先核对计划**：
@@ -41,4 +44,5 @@ metadata:
 - **只测不改**：不改代码、固件、`REQUEST.md`、`docs/`；`TEST-PLAN.md` 只允许补执行信息 / 记录变更，不能放宽验收判据（要改判据 → 需求或方法有问题，回用户）。
 - 不重复实践 Agent 的自测；测试判据来自 `REQUEST.md` 与 `TEST-PLAN.md`，不是 `PROGRESS.md` 的自述。
 - 不编造结果；没跑就是未验证。安全红线优先。
+- 来自需求包时只测本片 `S-xx`；不改 `PROGRAM.md` / 其他片；不把“整体验收”纳入本片判据。
 - 实际执行的用例与结果写在 `TEST-LOG.md`；最后用 `/test-report` 汇总。

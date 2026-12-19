@@ -16,6 +16,8 @@ metadata:
 前置：收到「需求 → 测试准备」交接。你是**测试准备 Agent（测试 Agent 的前段）**。
 
 > 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+>
+> **需求包模式（若适用）**：`<conv>` 在需求包内是 `<需求包>/S-xx-<slug>/`。先读 `../PROGRAM.md`（全局约束 PC / 跨片决策 PD / 索引）与本片 `SLICE.md`；本片测试判据仍只来自 `REQUEST.md` 和本片范围，不把其他片或整体验收纳入。
 
 ## 做
 
@@ -23,7 +25,7 @@ metadata:
 2. **按顺序读**：
    - `sandbox/<conv>/HANDOFF.md`
    - `sandbox/<conv>/REQUEST.md`（现行版；逐条看验收标准）
-   - 若 `REQUEST.md` 来自拆分（头部有拆分来源 / 前置依赖）：读前置片 `REQUEST.md`、`REVIEW.md` 与接口 / 现状；只按本片范围准备测试。前置片尚未完成时，把接口 / 前置状态记为待对齐风险，不假设已就绪。
+   - 若 `REQUEST.md` 来自需求包：读 `../PROGRAM.md` 与本片 `SLICE.md`；若头部有前置依赖，再读前置片 `REQUEST.md`、`REVIEW.md` 与接口 / 现状；只按本片范围准备测试。前置片尚未完成时，把接口 / 前置状态记为待对齐风险，不假设已就绪。
    - `REQUEST.md` 的 §9「验证与可测试性（初步）」：需求阶段已问出的验证方式、观测接口、现有台架 / 工具线索
    - `sandbox/<conv>/PROGRESS.md`、`PROBLEMS.md`（若已有）
    - 工程 `AGENTS.md`、`README.md`、`docs/`（既有测试规范、安全红线、接口 / 硬件资料）
@@ -31,7 +33,8 @@ metadata:
    - **不要读尚未实现的新代码来反推判据**（实践还没开始；判据必须先来自需求）
 3. **测试方法（写进 `TEST-PLAN.md`）**：
    - 逐条 `R-xx` 找验收标准（结合 §9 验证线索）；模糊 / 不可判定 / 缺验收 → 列出来问用户（标 `Q`），不要自己补；
-   - 只覆盖本片的生效 `R-xx`；同批其他片与“整体验收”不在本片测试范围；本片若为首片超限，核对用户接受记录。
+   - 只覆盖本片的生效 `R-xx`；其他片与“整体验收”不在本片测试范围；本片若为首片超限，核对用户接受记录。
+   - **竖切自检**：本片 `REQUEST.md` 的目标 / 验收里必须有用户或测试可观察、可独立判定的端到端结果；若验收全是“某层 / 某模块 / 某原语完成”而无外部可观察行为 → 不是可测试的竖切片，停下来向用户指出，回 `/request-dig` 重切，不要把它当纯模块单测来测。
    - 测试策略：测哪些类型（在板闭环 / 回归 / 鲁棒性 / 稳定性）、范围、风险优先级；
    - 用例 `TC-xx`：每条至少映射一个 `R-xx`；写清前置条件、激励 / 步骤、期望结果 / 判据（oracle）、证据计划；按需包含正例、负例、边界；
    - 覆盖矩阵：`R-xx → TC-xx`；所有生效 `Must` 必须覆盖；
@@ -48,7 +51,7 @@ metadata:
    - 做 **tooling readiness check（工具就绪自检）**：能做的现在做；需上板才能验的标 `待上板确认`，写清上板后的第一步；
    - 测试工具尽量使用对外接口 / 协议 / 可观测接口（黑盒 / 行为），不依赖内部私有实现。
 6. **写 `HANDOFF.md`（测试准备 → 实践）**，并在对话里输出给**实践 Agent** 的可复制提示词（模板见下）。
-7. **更新 `PROGRESS.md`**：关键变更记录追加“测试准备完成：TEST-PLAN vN / TEST-TOOLING 就绪 / TR 批准情况”；不改 `docs/`、不改实现 / 固件。
+7. **更新 `PROGRESS.md`**：关键变更记录追加“测试准备完成：TEST-PLAN vN / TEST-TOOLING 就绪 / TR 批准情况”；若来自需求包，只更新 `../PROGRAM.md` 本片状态快照为 `实践（测试准备完成，<日期>）`；不改 `docs/`、不改实现 / 固件。
 8. **回复用户**：测试策略摘要、TC 数、TR 决策、tooling readiness、阻塞项、下一步（复制提示词给实践 Agent）。
 
 ## TEST-PLAN.md 模板
@@ -135,10 +138,11 @@ metadata:
 
 - 生成时间：<YYYY-MM-DD HH:MM>
 - 工程目录：`<绝对路径>`
+- 需求包：<非需求包：— / PKG-xx｜名称；`sandbox/<program>/PROGRAM.md`>
 - 会话目录：`sandbox/<conv>/`
 - 交接人：测试准备 Agent；接手：实践阶段 Agent
 - 需求文档：`REQUEST.md` v<版本>（现行版；变更记录见 §8）
-- 小需求：<S-0x｜名称（来自拆分包）/ 非拆分：—>
+- 小需求：<S-0x｜名称（来自需求包 PKG-xx）/ 非拆分：—>
 - 前置依赖：<无 / S-0y 已完成；需读 <路径>/REQUEST.md、REVIEW.md 与接口>
 - 测试准备：`TEST-PLAN.md` v<版本>；`TEST-TOOLING.md`（就绪 / 待上板项）
 - 已批准的可测试性需求：TR-xx → REQUEST.md R-xx / C-xx（或：无）
@@ -153,7 +157,8 @@ metadata:
 3. `sandbox/<conv>/TEST-PLAN.md`（测试用例 / 判据）
 4. `sandbox/<conv>/TEST-TOOLING.md`（测试台架与可测试性条件）
 5. `sandbox/<conv>/PROGRESS.md`、`PROBLEMS.md`
-6. 工程 `AGENTS.md`、`README.md`、`docs/` 与相关代码 / 产物
+6. 若来自需求包：`sandbox/<program>/PROGRAM.md` 与本片 `SLICE.md`
+7. 工程 `AGENTS.md`、`README.md`、`docs/` 与相关代码 / 产物
 
 ## 2. 测试准备结论
 
@@ -174,6 +179,7 @@ metadata:
 【接手：实践阶段】
 项目：<项目名>
 工程目录：<绝对路径>
+需求包：<无 / PKG-xx｜名称；PROGRAM.md: <绝对路径>\sandbox\<program>\PROGRAM.md>
 会话目录：<绝对路径>\sandbox\<conv>\
 
 你是实践阶段 Agent。需求文档已确认，测试准备已完成（TEST-PLAN.md / TEST-TOOLING.md 已就绪）。
@@ -183,7 +189,8 @@ metadata:
 2. sandbox\<conv>\REQUEST.md（需求文档）
 3. sandbox\<conv>\TEST-PLAN.md、TEST-TOOLING.md（测试判据与可测试性条件）
 4. sandbox\<conv>\PROGRESS.md、PROBLEMS.md
-5. 工程目录 AGENTS.md / README.md、docs/ 与相关代码/产物
+5. 若来自需求包：sandbox\<program>\PROGRAM.md 与本片 SLICE.md
+6. 工程目录 AGENTS.md / README.md、docs/ 与相关代码/产物
 
 先向我简短复述理解与实施计划；没有阻塞性歧义就开始。
 规则：不要重做需求访谈；REQUEST.md 是活文档，改要记 §8、重大变更先问我；实现要满足 TEST-PLAN 的验收判据和已批准的可测试性需求；完成后 /practice-verify → /practice-handoff（交测试执行）。
@@ -192,7 +199,8 @@ metadata:
 ## 边界
 
 - **只测不改**：不改实现代码 / 固件 / `docs/`；`REQUEST.md` 只在用户批准 `TR-xx` 时改，并记 §8。
-- 只测本片（`S-xx`）范围；同批其他片、整体验收不纳入本片判据。
+- 只测本片（`S-xx`）范围；其他片、整体验收不纳入本片判据。
+- 不改 `PROGRAM.md` / `SLICE.md` / 其他片；需求包索引状态由阶段交接 / 收口维护。
 - 不以实现反推判据；不为了让测试容易通过而放宽验收标准。
 - 测试工具 / 脚本可以写到 `sandbox/<conv>/testbed/`；不要动产品源码。
 - 之后若需求变化导致测试方法 / 判据要调整：记入 `TEST-PLAN.md` 的变更记录，且不能削弱 `REQUEST.md` 的验收标准；重大分歧回用户。

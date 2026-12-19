@@ -1,6 +1,6 @@
 ---
 name: practice-change-request
-description: "实践阶段｜变更/澄清请求：实践 Agent 发现需求要细化、有歧义，或需改范围/验收标准时，先给出带选项的变更申请，等用户批准后再更新 REQUEST.md。用户输入 /practice-change-request 或实践遇到需求缺口时使用。"
+description: "实践阶段｜变更/澄清请求：实践 Agent 发现需求要细化、有歧义，或需改范围/验收标准时，先给出带选项的变更申请，等用户批准后再更新 REQUEST.md；涉及需求包级约束/跨片编排时同步 PROGRAM.md / SLICE.md。用户输入 /practice-change-request 或实践遇到需求缺口时使用。"
 whenToUse: "实践 Agent 发现需求文档需要细化、澄清或修改（范围/优先级/验收标准/方案取舍）时主动加载；用户也可输入 /practice-change-request。"
 metadata:
   workflow: sop-engineering-flow
@@ -19,6 +19,8 @@ metadata:
 | **先批准**（走本 skill） | 新增 / 删除需求、改范围或验收标准、优先级取舍、多个可行方案要选、与约束冲突、会影响已做工作 / 验证 | 停下来，提 `/practice-change-request` 申请，等用户批准后再改 |
 
 > 共享约定见 `sop-engineering-flow`；本会话若还没加载，先用 `skill` 工具加载它。
+>
+> **需求包模式（若适用）**：若变更会修改全局约束 `PC-xx` / 跨片决策 `PD-xx`、跨片接口，或新增 / 合并 / 重排 / 拆分切片，除了本片 `REQUEST.md`，还需在用户批准后更新 `../PROGRAM.md` 与受影响的 `SLICE.md` / 其他片 `REQUEST.md`；已发布 `S-xx` 编号不改，再拆可用 `A/B` 后缀。只影响本片时，只改本片 `REQUEST.md` 与 `PROGRESS.md`。
 
 ## 何时用
 
@@ -27,7 +29,8 @@ metadata:
 - 有多个可行方案，代价 / 风险不同，需要用户拍板；
 - 变更会影响已完成的工作或验证，需要返工 / 重验；
 - 用户在实践中提出新的需求想法。
-- 某个变更会使本片超出 1 个工作组轮次 / 拆分包 `S-xx` 的边界（需要再拆片、另立小需求）。
+- 某个变更会使本片超出 1 个工作组轮次 / 需求包内 `S-xx` 的边界（需要再拆片、另立小需求）。
+- 变更触及需求包级约束 / 决策、跨片接口或切片编排（需同时更新 `PROGRAM.md` 与受影响片）。
 
 （由实践 Agent 在遇到上述情况时主动加载；用户也可以输入 `/practice-change-request` 直接发起。）
 
@@ -46,6 +49,7 @@ metadata:
 4. **用户批准后更新**：
    - `REQUEST.md`：应用所选方案；**版本 +1**（如 v1 → v2）；在 §8 变更记录追加：`日期 | 版本 | 改了什么 | 依据（用户确认 <日期> / 选项）`；
    - `PROGRESS.md`：同步需求覆盖表、阻塞与风险、关键变更记录；
+   - 若变更涉及需求包级：更新 `../PROGRAM.md`（`PC` / `PD` / 切片索引 / 跨片变更记录）与受影响 `SLICE.md` / `REQUEST.md`；只影响本片时不要改其他片。`PROGRAM.md` 索引状态用带日期的快照，冲突以各片 `PROGRESS.md` 为准；
    - 已有 `REVIEW.md`：顶部标注「已失效（基于 v<旧版本>，需针对 v<新版本> 重新复核）」；
    - 已有 `HANDOFF.md`：更新引用的 `REQUEST.md` 版本；
    - 若影响已完成实现：列出要返工 / 重验的 `R-xx`；
@@ -75,3 +79,4 @@ metadata:
 - 不修改 `docs/`（长期文档留到 `/review-to-docs`）；不删除 `sandbox/`；不主动 `git commit` / push。
 - 别为了“走流程”把小事变成审批：普通细化直接改 + 记 §8 即可。
 - 若变更会突破本片范围 / 超出 1 个工作组轮次：在选项里必须包含「再拆片 / 另立小需求（回到 `/request-dig`）」或「由用户明确接受超限」；不得静默扩 scope。
+- 需求包内变更不得篡改其他片或 `PROGRAM.md` 的既有决定；全局级改动须单独获用户批准并留跨片变更记录。
